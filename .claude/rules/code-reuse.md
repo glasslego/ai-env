@@ -8,7 +8,7 @@ paths:
 ## 기존 유틸리티 우선 검색
 
 - 새 함수 작성 전 아래 경로에서 기존 유틸리티 먼저 검색:
-  - `common_utils/`, `expoter/`, `conf_load/`, `src/common/utils/`
+  - `common_utils/`, `exporter/`, `conf_load/`, `src/common/utils/`
 - 없다고 판단하면 한 번 더 확인
 
 ## 핵심 패턴 준수
