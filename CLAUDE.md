@@ -72,6 +72,7 @@ config/settings.yaml + config/mcp_servers.yaml  ← 설정 소스 (YAML)
 | `core/session_hooks.py` | 요청·응답·세션 종료 hook 처리 |
 | `core/session_compaction.py` | 세션·날짜별 탐색 요약 |
 | `core/session_archives.py` | 검증한 gzip 보관·원문 복원 |
+| `core/cross_review.py` | push 전 상대 에이전트 읽기 전용 리뷰 요청·review 기록 |
 | `core/project_sync.py` | 프로젝트 로컬 Claude↔Codex 동기화 |
 | `mcp/generator.py` | 타겟별 MCP 설정 생성 (stdio/SSE/streamable-http) |
 | `core/codex_skills.py` | Codex 호환 스킬 패키징 (SKILL.md frontmatter 정규화) |
@@ -80,7 +81,7 @@ config/settings.yaml + config/mcp_servers.yaml  ← 설정 소스 (YAML)
 | `core/env_sync.py` | 팀 저장소 `.env`와 `~/.cde-skills.env`에 인증 배포, 백업·누락 방지·Cloud fallback 검증 |
 | `core/bedrock.py` | Claude Code on Bedrock setup helpers. |
 | `core/env_sync.py` | ai-env 원본에서 팀 저장소에 필요한 환경변수를 배포한다. |
-| `cli/` | Click CLI + Rich UI (bedrock, doctor, generate, project, status, sync) |
+| `cli/` | Click CLI + Rich UI (bedrock, doctor, generate, project, review, session, status, sync, wiki) |
 
 ### 환경변수 치환
 
