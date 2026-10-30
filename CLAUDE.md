@@ -73,6 +73,7 @@ config/settings.yaml + config/mcp_servers.yaml  ← 설정 소스 (YAML)
 | `core/session_compaction.py` | 세션·날짜별 탐색 요약 |
 | `core/session_archives.py` | 검증한 gzip 보관·원문 복원 |
 | `core/cross_review.py` | push 전 상대 에이전트 읽기 전용 리뷰 요청·review 기록 |
+| `core/review_gate.py` | push 범위의 셀프·교차 리뷰·반영 기록 확인 (pre-push 게이트) |
 | `core/project_sync.py` | 프로젝트 로컬 Claude↔Codex 동기화 |
 | `mcp/generator.py` | 타겟별 MCP 설정 생성 (stdio/SSE/streamable-http) |
 | `core/codex_skills.py` | Codex 호환 스킬 패키징 (SKILL.md frontmatter 정규화) |

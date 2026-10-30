@@ -28,7 +28,7 @@ push 전에 작성 에이전트가 셀프 리뷰하고, 다른 에이전트(Clau
     커밋하지 않은 변경이 있으면 리뷰 대상과 push 대상이 달라지므로 거부한다.
     리뷰어 실행이 실패하면 `blocked` 기록을 남기고 실패를 반환한다. 리뷰어 실행 중 세션 hook은 기록하지 않는다.
   - Tests: 리뷰어 명령(읽기 전용 옵션), 판정 파싱, 기록 메타데이터·parent, 이전 기록 발췌, 미커밋 거부, 실패 기록.
-- [ ] TASK-02: push 전 리뷰 게이트.
+- [x] TASK-02: push 전 리뷰 게이트.
   - AC: `ai-env review check`가 push 범위 커밋에 대해 다음을 모두 만족할 때만 통과한다.
     Claude·Codex의 approved/changes-requested `review`가 각각 1개 이상,
     changes-requested `review`마다 그 기록을 parent로 둔 `fix`가 있음, push할 HEAD에 `review` 또는 `fix` 기록이 있음.
