@@ -1,7 +1,7 @@
 ---
 id: SPEC-019
 title: ai-env push 전 셀프·교차 에이전트 리뷰
-status: in_progress
+status: done
 created: 2026-10-31
 ---
 
@@ -34,7 +34,7 @@ push 전에 작성 에이전트가 셀프 리뷰하고, 다른 에이전트(Clau
     changes-requested `review`마다 그 기록을 parent로 둔 `fix`가 있음, push할 HEAD에 `review` 또는 `fix` 기록이 있음.
     push할 커밋이 없으면 통과한다. pre-commit pre-push hook으로 실행한다.
   - Tests: 통과·각 실패 사유, 빈 범위, pre-commit 기준 ref 처리.
-- [ ] TASK-03: 프로젝트 규칙에 절차를 적는다.
+- [x] TASK-03: 프로젝트 규칙에 절차를 적는다.
   - AC: ai-env `CLAUDE.md`·`AGENTS.md`에 셀프 리뷰→교차 리뷰→리뷰 검토·반영(fix 기록)→게이트 순서를 적는다.
     리뷰 지적은 코드와 대조해 수용·반려를 판단하고 근거를 fix 기록에 남긴다.
   - Tests: 문서 계약(두 파일에 절차·명령 존재), doc-sync.

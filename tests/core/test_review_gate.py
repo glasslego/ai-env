@@ -130,5 +130,17 @@ def test_cli_check_uses_pre_commit_env_and_fails_with_reasons(repo: Path, tmp_pa
     assert "codex 리뷰 기록이 push 범위에 없음" in result.output
 
 
+def test_project_rules_and_pre_push_hook_describe_review_procedure() -> None:
+    project = Path(__file__).resolve().parents[2]
+    for name in ("CLAUDE.md", "AGENTS.md"):
+        text = (project / name).read_text(encoding="utf-8")
+        assert "## push 전 리뷰 (SPEC-019)" in text
+        for command in ('--title "셀프 리뷰"', "ai-env review request", "--kind fix --parent"):
+            assert command in text, f"{name}: {command}"
+        assert "ai-env review check" in text
+    config = (project / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    assert "entry: .venv/bin/ai-env review check" in config
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-s"])
