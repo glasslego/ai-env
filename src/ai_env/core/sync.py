@@ -436,7 +436,8 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
     The source repo worktree is never rebased in place. If the current branch is
     not develop, a detached temporary worktree is created under
     `.claude/worktrees/` and rebased onto `origin/develop` when available, with
-    local `develop` as the fallback.
+    local `develop` as the fallback. An identical detached checkout is reused;
+    otherwise the base commit is pinned before worktree preparation.
     """
     if not (repo / ".git").exists():
         return repo
@@ -450,6 +451,11 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
         return repo
     base_ref = _cde_ranking_base_ref_for_sync(repo)
     if base_ref is None:
+        return repo
+    # 같은 develop 커밋의 detached checkout은 원본을 그대로 사용한다.
+    # 준비 중 다른 fetch가 ref를 갱신하더라도 검토한 commit을 기준으로 한다.
+    base_commit = _git_stdout(repo, ["rev-parse", f"{base_ref}^{{commit}}"])
+    if _git_stdout(repo, ["rev-parse", "HEAD"]) == base_commit:
         return repo
 
     worktree = project_root / ".claude" / "worktrees" / CDE_RANKING_SYNC_WORKTREE
@@ -465,7 +471,7 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
             check=True,
         )
         subprocess.run(
-            ["git", "rebase", base_ref],
+            ["git", "rebase", base_commit],
             cwd=worktree,
             capture_output=True,
             text=True,

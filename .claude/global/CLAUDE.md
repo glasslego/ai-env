@@ -132,6 +132,8 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 | Jira·Epic·Agit·위키·코드 리뷰 결과·PR 본문·커밋 메시지 작성 | `wiki-jira-writing-style.md` |
 | CDE 랭킹 저장소 또는 CDETEAM Jira 작업의 커밋 | `commit-message.md` (저장소 규칙이 있으면 그것 우선) |
 | 경력·면접·기술 학습, 유의미한 설계·성능·품질 개선 기록 | `career-evidence-learning.md` |
+| 재사용할 기술 문서·종합 작성 | `llm-wiki-workflow.md` |
+| 완료 기록·작업 재개·세션 정리 | `shared-session-journal.md` |
 | 코드 구현·수정 | `development-conventions.md` |
 | 웹 UI 실행·검증 | `local-web-verification.md` |
 | 이전 세션 재개·인계 탐색 | `handoff-context.md` |
@@ -149,7 +151,7 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 ## 문서 작업과 LLM Wiki
 
 - 재사용할 설계·기술 설명·리서치·회고·세션 요약은 작성 전 기존 지식을 검색하고, 작성 후 로컬 Markdown을 LLM Wiki에 등록한다.
-- 절차 정본: ai-env `.claude/rules/llm-wiki-workflow.md`. 배포본은 `~/.claude/rules/` 또는 `~/.codex/rules/`의 같은 파일이다.
+- 진입 규칙: ai-env `.claude/rules/llm-wiki-workflow.md`. 상세 절차는 글로벌 `guides/llm-wiki-workflow.md`를 읽는다.
 - CLI: `uv run --directory /Users/megan/work/glasslego/ai-env ai-env wiki search "핵심어"`, `... wiki register "문서.md"`.
 - 등록 후 관련 종합 최대 3개에 실제 새 지식만 반영한다. 원본·개인 해석 보존, 개인·투자 영역은 명시 지정만 허용한다.
 - 지침·템플릿·단순 링크 수정은 등록하지 않는다. 검색·등록 실패를 숨기거나 등록만으로 종합 완료를 표시하지 않는다.

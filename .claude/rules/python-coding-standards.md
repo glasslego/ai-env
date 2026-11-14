@@ -54,19 +54,10 @@ def write_to_iceberg(df: DataFrame, dt: str | None = None) -> None:
 
 ## Testing (pytest)
 
-- **테스트 디렉토리 구조는 src 패키지 구조와 반드시 1:1 대응**
-  - `src/app/feature_store/for_me/user_context/user_action/foo.py` → `tests/app/feature_store/for_me/user_context/user_action/test_foo.py`
-  - src에 새 디렉토리/모듈을 추가하면 tests에도 동일 경로로 테스트 파일 생성
-  - src에서 모듈 경로가 변경(이동/리네임)되면 tests도 동일하게 반영
-- 공통 fixture(SparkSession 등)는 `conftest.py`에 정의
-- 함수명 `test_`, 클래스명 `Test` prefix
-- `assert a == b` 단순 구문 사용 (pytest가 상세 오류 제공)
-- 테스트 파일 하단에 `__main__` 블록 추가하여 단독 실행 지원:
-
-```python
-if __name__ == "__main__":
-    pytest.main([__file__, "-v", "-s"])
-```
+- 새 테스트는 동작 변화·회귀·경계·안전장치를 기존 테스트가 검증하지 못할 때만 작성한다. 단순 문서·설정 변경이나 기존 동작을 그대로 감싼 함수마다 테스트 파일을 강제하지 않는다.
+- 테스트를 추가·이동할 때는 기존 프로젝트 구조를 우선하고, 별도 규칙이 없으면 src 모듈 경로에 대응시킨다.
+- 공통 fixture는 `conftest.py`, 함수는 `test_`, 클래스는 `Test` prefix를 사용한다. pytest CLI로 실행하며 파일마다 `__main__` 블록을 반복하지 않는다.
+- 구현 복제·상수 나열·중복 테스트는 추가하지 않는다. 기존 검증을 약화하거나 실패를 숨기지 않는다. 프로젝트의 커버리지·CI 게이트는 유지한다.
 
 ## Logging (loguru)
 
@@ -100,8 +91,8 @@ if __name__ == "__main__":
 
 ## 함수/클래스 설계
 
-- 함수 20줄 이하 권장, 복잡하면 분리
-- 모듈(파일) 300줄 이하 권장, 초과 시 분리 검토
+- 함수는 한 가지 책임을 읽기 쉽게 표현한다. 길이만으로 분리하지 않고, 중복·복잡한 분기가 이해를 방해할 때 분리한다.
+- 모듈 분리는 책임·의존성과 요청 범위를 기준으로 판단한다. 줄 수만을 맞추는 구조 변경은 하지 않는다.
 - `__init__.py`에 구현 코드 금지 (re-export만)
 - 빈 `__init__.py` 신규 생성 금지 — implicit namespace packages 사용 (Python 3.3+)
 - 데이터 저장 목적 클래스는 `@dataclass` 또는 Pydantic 사용

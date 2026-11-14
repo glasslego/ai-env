@@ -1444,3 +1444,23 @@ def test_sync_codex_includes_megan_harness_agents(tmp_path, mock_secrets_manager
 
     assert any("agents/" in key for key in results), f"missing agents in {results}"
     assert (target_root / "agents" / "curator.md").exists()
+
+
+def test_detached_develop_checkout_needs_no_rebase(tmp_path: Path) -> None:
+    """develop과 같은 detached checkout은 공용 임시 worktree를 만들지 않는다."""
+    from ai_env.core.sync import _prepare_cde_ranking_skills_for_sync
+
+    repo = tmp_path / "ranking"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _configure_git_user(repo)
+    _write_skill(repo, "base-skill", "# base")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "base")
+    _git(repo, "branch", "-M", "develop")
+    _git(repo, "checkout", "--detach", "-q")
+    project = tmp_path / "ai-env"
+    project.mkdir()
+
+    assert _prepare_cde_ranking_skills_for_sync(project, repo) == repo
+    assert not (project / ".claude/worktrees").exists()
