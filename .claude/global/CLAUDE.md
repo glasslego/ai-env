@@ -131,6 +131,7 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 |---|---|
 | Jira·Epic·Agit·위키·코드 리뷰 결과·PR 본문·커밋 메시지 작성 | `wiki-jira-writing-style.md` |
 | CDE 랭킹 저장소 또는 CDETEAM Jira 작업의 커밋 | `commit-message.md` (저장소 규칙이 있으면 그것 우선) |
+| 경력·면접·기술 학습, 유의미한 설계·성능·품질 개선 기록 | `career-evidence-learning.md` |
 | 코드 구현·수정 | `development-conventions.md` |
 | 웹 UI 실행·검증 | `local-web-verification.md` |
 | 이전 세션 재개·인계 탐색 | `handoff-context.md` |
