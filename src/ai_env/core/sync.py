@@ -1180,6 +1180,40 @@ def _sync_agents_merged(project_root: Path, dst: Path, dry_run: bool) -> int:
     return len(agent_files)
 
 
+def sync_agent_instructions(dry_run: bool = False) -> dict[str, str]:
+    """지침·rules·guides만 두 에이전트에 배포한다.
+
+    팀 저장소·스킬·인증·런타임 설정은 읽거나 변경하지 않는다.
+    personal 프로필은 같은 지침을 링크로 재사용한다.
+    """
+    project_root = get_project_root()
+    source = project_root / ".claude" / "global" / "CLAUDE.md"
+    if not source.is_file():
+        return {}
+    content = source.read_text(encoding="utf-8")
+    rules = project_root / ".claude" / "rules"
+    index = _build_rules_index(rules)
+    results: dict[str, str] = {}
+    for folder, filename in ((".claude", "CLAUDE.md"), (".codex", "AGENTS.md")):
+        root = Path.home() / folder
+        target = root / filename
+        rendered = content
+        if folder == ".codex" and index:
+            rendered = content.rstrip() + "\n" + index
+        if not dry_run:
+            root.mkdir(parents=True, exist_ok=True)
+            target.write_text(rendered, encoding="utf-8")
+        results[f"{folder}/{filename}"] = str(target)
+        for asset in ("rules", "guides"):
+            desc, _ = _sync_file_or_dir(project_root / ".claude" / asset, root / asset, dry_run)
+            if desc:
+                results[f"{folder}/{asset}"] = str(root / asset)
+        for asset in (filename, "rules", "guides"):
+            personal = Path.home() / f"{folder}-personal" / asset
+            _ensure_symlink(root / asset, personal, dry_run=dry_run)
+    return results
+
+
 def sync_codex_global_config(
     dry_run: bool = False,
     skills_include: list[str] | None = None,

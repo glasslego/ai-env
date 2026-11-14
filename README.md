@@ -32,7 +32,7 @@ Spec-Task-Test-Commit 규칙의 단일 원본(SSOT)은 다음 파일입니다.
 가이드라인 수정 후 동기화:
 
 ```bash
-uv run ai-env sync --claude-only
+uv run ai-env sync --instructions-only
 ```
 
 동기화 대상:
@@ -59,7 +59,7 @@ uv run ai-env wiki --vault "/path/to/vault" search "지식 종합"
 - 개인·투자 폴더: 기본 제외. 사용자가 지정한 문서만 `--allow-private` 등록 가능하며 기본 검색에서는 계속 제외된다.
 - 저장소: `_meta/llm-wiki-registry.json`. 상세 계약: [SPEC-016](specs/SPEC-016-llm-wiki-document-workflow.md).
 - 사용·종합 연결 절차: [LLM Wiki 가이드](docs/LLM-WIKI.md).
-- 공용 규칙 배포: `uv run ai-env sync --claude-only` (Claude·Codex 포함). 지침·템플릿·단순 링크 수정은 자동 등록 대상이 아니다.
+- 공용 규칙 배포: `uv run ai-env sync --instructions-only` (Claude·Codex 포함). 지침·템플릿·단순 링크 수정은 자동 등록 대상이 아니다.
 
 ## 공용 작업·리뷰 기록
 
@@ -104,7 +104,7 @@ ai-env config show             # settings/mcp 설정 확인
 # 동기화
 ai-env sync                    # 전체 동기화
 ai-env sync --dry-run          # 미리보기
-ai-env sync --claude-only      # Claude 설정만
+ai-env sync --instructions-only # Claude·Codex 공통 지침만
 ai-env sync --mcp-only         # MCP 설정만
 ai-env sync --skills-all            # 모든 팀 스킬 포함 (develop pull 포함)
 ai-env sync --skills-only           # 스킬만 빠르게 동기화

@@ -44,7 +44,7 @@ ai-env는 **Claude Code + Codex CLI** 개발 환경의 설정과 MCP 서버를 *
 - 구현 순서: `Spec 확인 -> Task 단위 구현 -> 테스트 통과 -> 커밋`
 - 커밋 단위: `Spec의 Task 완료 단위`
 - 커밋 메시지 권장 형식: `<type>(spec-<id>/task-<id>): <summary>`
-- 공용 정책 변경 후 동기화: `uv run ai-env sync --claude-only`
+- 공용 정책 변경 후 동기화: `uv run ai-env sync --instructions-only`
 
 ### spec/task 식별자 운용 (이 repo 한정)
 
@@ -215,7 +215,7 @@ Codex 대화형 실행(프롬프트 없음)일 때만 `--yolo --no-alt-screen`�
 - MCP `type`은 `stdio | sse | http`(streamable-http) 지원. url 기반(sse/http)은 `url_env`로 URL 주입.
 - glocal = "global template for local" (MCP generator가 생성, git 추적)
 - local = 프로젝트별 permissions (sync가 덮어쓰지 않음)
-- `.claude/settings.json`의 `claudeMdExcludes`는 ai-env 세션에서 규칙 원본(`.claude/rules`)을 제외한다. 같은 내용의 `~/.claude/rules` 배포본만 로드된다. 규칙 수정 후 `ai-env sync --claude-only`로 배포해야 세션에 반영된다.
+- `.claude/settings.json`의 `claudeMdExcludes`는 ai-env 세션에서 규칙 원본(`.claude/rules`)을 제외한다. 같은 내용의 `~/.claude/rules` 배포본만 로드된다. 규칙 수정 후 `ai-env sync --instructions-only`로 배포해야 세션에 반영된다.
 
 ### Codex가 Claude 자산을 활용하는 범위
 

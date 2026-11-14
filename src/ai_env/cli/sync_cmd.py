@@ -9,6 +9,7 @@ import click
 from ..core import get_project_root, get_secrets_manager, load_mcp_config
 from ..core.sync import (
     _update_team_skill_repos,
+    sync_agent_instructions,
     sync_claude_global_config,
     sync_codex_global_config,
 )
@@ -18,6 +19,11 @@ from . import console, main
 
 @main.command()
 @click.option("--dry-run", is_flag=True, help="실제 저장하지 않고 미리보기")
+@click.option(
+    "--instructions-only",
+    is_flag=True,
+    help="Claude·Codex 지침·rules·guides만 배포 (팀 저장소·인증·설정 제외)",
+)
 @click.option("--claude-only", is_flag=True, help="Claude 글로벌 설정만 동기화")
 @click.option("--mcp-only", is_flag=True, help="MCP 설정만 동기화")
 @click.option("--skills-only", is_flag=True, help="스킬만 동기화 (빠른 동기화용)")
@@ -34,6 +40,7 @@ from . import console, main
 )
 def sync(
     dry_run: bool,
+    instructions_only: bool,
     claude_only: bool,
     mcp_only: bool,
     skills_only: bool,
@@ -42,6 +49,18 @@ def sync(
     skills_exclude: tuple[str, ...],
 ) -> None:
     """설정 파일 동기화 (ai-env → 각 대상)"""
+    if instructions_only:
+        if any((claude_only, mcp_only, skills_only, skills_all, skills_include, skills_exclude)):
+            raise click.UsageError(
+                "--instructions-only는 다른 범위 옵션과 함께 사용할 수 없습니다."
+            )
+        instruction_results = sync_agent_instructions(dry_run=dry_run)
+        if not instruction_results:
+            raise click.ClickException("글로벌 지침 원본을 찾을 수 없습니다.")
+        for name, target in instruction_results.items():
+            console.print(f"{'Would sync' if dry_run else 'Synced'}: {name} → {target}")
+        return
+
     # --skills-all: 모든 cde-*skills 포함
     # include=None(필터 없음) + exclude=[](빈 리스트=아무것도 제외 안 함)
     # → _collect_skill_sources가 team skills 스캔 분기 진입 + 전부 포함

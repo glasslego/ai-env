@@ -66,7 +66,7 @@ uv run --directory /Users/megan/work/glasslego/ai-env ai-env wiki register /abso
 
 ## 배포와 검증
 
-- 일반 배포: `uv run ai-env sync --claude-only` (Claude·Codex 포함).
+- 일반 배포: `uv run ai-env sync --instructions-only` (Claude·Codex 포함).
 - 규칙을 수정할 때는 ai-env 정본을 수정하고 배포한다.
 - 테스트: `uv run pytest tests/core/test_wiki_documents.py tests/cli/test_wiki_cmd.py --no-cov`.
 - 계약: [SPEC-016](../specs/SPEC-016-llm-wiki-document-workflow.md).

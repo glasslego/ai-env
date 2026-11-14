@@ -152,7 +152,7 @@ ai-env sync --dry-run
 vi .claude/global/CLAUDE.md
 
 # 2. Claude + Codex 모두에 동기화
-ai-env sync --claude-only
+ai-env sync --instructions-only
 
 # 동기화 결과:
 # ~/.claude/CLAUDE.md      ← Claude Code가 읽는 가이드라인
@@ -288,7 +288,7 @@ ai-env project sync-codex
 | 처음 세팅 | `uv sync && ai-env sync` |
 | API 키 변경 후 | `ai-env sync` |
 | MCP 서버 추가 후 | `ai-env sync` (또는 `--mcp-only`) |
-| 가이드라인 수정 후 | `ai-env sync --claude-only` |
+| 가이드라인 수정 후 | `ai-env sync --instructions-only` |
 | 스킬만 빠르게 갱신 | `ai-env sync --skills-only` |
 | 팀 스킬 전체 포함 | `ai-env sync --skills-all` |
 | 뭐가 문제인지 모를 때 | `ai-env doctor` |
