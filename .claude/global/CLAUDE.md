@@ -2,32 +2,24 @@
 # ai-env/.claude/global/CLAUDE.md
 # 이 파일을 ~/.claude/CLAUDE.md로 동기화하여 모든 프로젝트에 적용
 
+## megan.won 기본 작업 방식 — Claude·Codex 공통
+
+- 토큰: `rg`로 위치를 찾고 필요한 파일·구간만 읽는다. 같은 원문·스킬·로그를 반복 로드하지 않고, 변경된 근거만 추가 확인한다. 결과는 요약과 경로로 전달하고 긴 본문·diff·도구 출력을 재출력하지 않는다. 정확성·필수 검증은 생략하지 않는다.
+- 위키: 로컬 Markdown 작성·검토 → cde-skills 변환 → 게시 요청 범위에서 업로드 → 저장 결과 재조회. 긴 Storage HTML을 직접 쓰지 않는다. 상세 서식은 `wiki-jira-writing-style.md`를 따른다.
+- 코드: 기존 유틸리티를 재사용하고 요청을 만족하는 최소 변경으로 구현한다. 불필요한 추상화·중복·미사용 코드를 줄이고, 바뀐 동작의 docstring·주석·문서를 함께 현행화한다.
+- 리뷰: 본인 변경의 리뷰 요청에는 코드 간결화·docstring 현행화·테스트 필요성 점검·같은 Task의 유사 커밋 묶기를 기본으로 포함한다. 읽기 전용·타인 PR 리뷰는 지적과 정리안만 작성한다. 실행 경계는 `pr-review-cleanup.md`를 따른다.
+- 테스트: 동작 변화·회귀·경계 조건·안전장치에 필요한 최소 테스트를 작성한다. 상수·구현 복사·중복 테스트를 추가하지 않는다. 기존 테스트를 통과시키려 삭제·완화하지 않고 저장소 필수 게이트는 유지한다. 관련 검증이 통과하면 근거 없는 반복 실행을 멈춘다.
+
 ## The Golden Rule
 When unsure about implementation details, ALWAYS ask the developer.
 불확실한 구현 세부사항이 있으면 반드시 사용자에게 확인하라.
 
 ---
 
-## 🔁 Cross-Agent 핸드오프 인계 (SPEC-014)
+## 세션 인계
 
-세션 시작 시 현재 cwd 의 `.claude/handoff/latest.md` 가 존재하면, 본격 작업
-이전에 항상 먼저 그 내용을 읽어 이전 세션 컨텍스트를 인계받는다.
-
-규칙:
-- 핸드오프 파일의 `- cwd:` 헤더가 현재 cwd 와 일치할 때만 자동 인계.
-- cwd 가 다르면(다른 프로젝트의 핸드오프가 잘못 들어왔을 가능성) 사용자에게
-  경고하고 명시 확인을 받기 전까지는 컨텍스트를 적용하지 않는다.
-- 여러 프로젝트에서 동시에 다른 세션을 돌리는 환경을 가정하므로, cwd 격리는
-  필수다.
-
-자동 안내가 안 되는 환경(예: SessionStart hook 이 없는 Codex CLI)에서는
-사용자가 "이어서 해줘", "resume", "continue claude session" 등으로 요청 시
-`handoff-resume` 스킬을 통해 동일하게 인계한다.
-
-글로벌 인덱스 `~/.claude/handoffs/index.jsonl` 에 최근 SessionEnd 메타가
-한 줄씩 append 되므로, 다른 cwd 의 최근 끊김 내역을 빠르게 조회할 수 있다.
-
----
+- 시작 시 cwd의 `.claude/handoff/latest.md`가 있으면 먼저 읽는다. 헤더의 cwd가 현재 cwd와 같을 때만 적용한다. 다르면 경고하고 확인 전 적용하지 않는다.
+- 이전 세션 재개·다른 프로젝트 인계 탐색은 `handoff-context.md`와 필요 시 `handoff-resume` 스킬을 따른다.
 
 ## 📐 Spec-Task-Test-Commit (공용 필수 워크플로우)
 
@@ -101,7 +93,7 @@ When unsure about implementation details, ALWAYS ask the developer.
 
 ### Python 개발
 - uv 패키지 매니저 사용
-- pytest로 테스트 작성
+- pytest 사용. 테스트 추가는 변경된 동작·회귀 위험을 기존 테스트가 검증하지 못할 때만 한다.
 - Type hints 필수
 - Google style docstrings
 - pre-commit 검증 (프로젝트 루트에 `.pre-commit-config.yaml` 필수)
@@ -110,7 +102,7 @@ When unsure about implementation details, ALWAYS ask the developer.
 
 ### 파일/네이밍
 - 파일 이름은 설명적으로 길게 (예: user_identity_check.py)
-- 주석과 docstring을 풍부하게 (AI RAG 검색에 도움)
+- 주석과 docstring은 현재 동작·입출력·제약·선택 이유를 간결하게 설명한다. 코드와 같은 말을 반복하거나 변경 이력을 남기지 않는다.
 
 ### 환경 구분
 - dev, staging, prod 환경을 명확히 구분하라
@@ -127,39 +119,6 @@ When unsure about implementation details, ALWAYS ask the developer.
 - Test framework: pytest
 - Linting: ruff, black, isort
 - Type checking: mypy
-```
-
-### 자주 쓰는 라이브러리 (권장)
-```python
-# JSON: orjson 또는 msgspec (기본 json 대신, 성능 우선)
-# 복잡한 유효성 검사가 필요하면 pydantic 모델 사용
-import orjson  # indent 없이 사용
-from pydantic import BaseModel  # 스키마 검증이 필요한 경우
-
-# Logging: loguru (backtrace + rotation 기본 설정)
-from loguru import logger
-logger.add("logs/{time:YYYY-MM-DD}.log", rotation="10 MB", retention="30 days",
-           backtrace=True, diagnose=True, encoding="utf-8")
-
-# 환경변수/시크릿: python-dotenv (.env 파일 로드)
-from dotenv import load_dotenv  # API 키는 반드시 .env로 관리
-
-# 캐싱: diskcache
-from diskcache import Cache
-
-# SQL ORM: SQLAlchemy 2.0
-from sqlalchemy import select
-
-# 시각화: matplotlib 한글 폰트 설정
-import matplotlib.pyplot as plt
-plt.rcParams['font.family'] = 'AppleGothic'  # macOS
-plt.rcParams['axes.unicode_minus'] = False
-
-# 이미지 처리: Pillow (OCR/리사이즈 등)
-from PIL import Image
-
-# DataFrame 출력: tabulate + CJK wide char
-pd.set_option('display.unicode.east_asian_width', True)
 ```
 
 ### 📊 PySpark 컨벤션
@@ -282,8 +241,10 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 |---|---|
 | Jira·Epic·Agit·위키·코드 리뷰 결과·PR 본문·커밋 메시지 작성 | `wiki-jira-writing-style.md` |
 | CDE 랭킹 저장소 또는 CDETEAM Jira 작업의 커밋 | `commit-message.md` (저장소 규칙이 있으면 그것 우선) |
+| 이전 세션 재개·인계 탐색 | `handoff-context.md` |
+| Python 라이브러리 사용 예시가 필요한 구현 | `python-library-examples.md` |
 | kamek-batch의 CDETEAM Jira 개발 작업 진행 | `jira-task-workflow.md` |
-| PR 리뷰·커밋 정리·"커밋 묶어줘" | `pr-review-cleanup.md` |
+| 코드/PR 리뷰·커밋 정리·"커밋 묶어줘" | `pr-review-cleanup.md` |
 
 ## 공용 세션 기록
 

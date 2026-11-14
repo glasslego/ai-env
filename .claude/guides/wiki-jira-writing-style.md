@@ -85,7 +85,7 @@
 - 사용자가 기준 페이지를 지정하면 제목 단계·본문·표 내부 서식까지 그대로 맞춘다. 제목만 맞추고 완료했다고 보고하지 않는다.
 - 장보기 기준 문서: https://kakao.atlassian.net/wiki/spaces/CommerceDataEngineeringTeam/pages/246630294/Sandbox
 - 표 본문은 일반 paragraph로 작성한다. 표 셀 안에 제목 태그나 코드 글꼴을 임의로 넣지 않는다. 본문 글자 크기는 Confluence 기본값을 사용하고, 사용자가 기준 페이지를 지정하면 그 서식을 따른다. 헤더만 기준 문서처럼 굵게 표시한다.
-- 기준 문서의 table layout, 전체 폭, colgroup 및 열별 폭도 복사한다. 전체 폭만 바꾸는 것은 서식 일치가 아니다.
+- 사용자가 이번 작업에 기준 페이지의 서식 복제를 명시한 경우에만 table layout, 전체 폭, colgroup 및 열별 폭도 복사한다. 기본은 아래 `위키 기본 서식`의 자동 너비다. 전체 폭만 바꾸는 것은 서식 일치가 아니다.
 - 저장 후 Storage와 atlas_doc_format을 다시 읽어 셀의 paragraph·marks·colwidth를 비교한다. 실제 화면을 보지 않았다면 시각적 일치를 확인했다고 표현하지 않는다.
 - 짧은 항목과 표를 사용하고 중복 섹션은 합친다. 폰트·제목 크기를 임의로 크게 만들지 않는다.
 
@@ -94,7 +94,9 @@
 - 위키에 게시하거나 수정할 본문은 반드시 로컬 `.md` 파일로 먼저 작성·편집한다. 토큰 절약을 위해 긴 Storage Format HTML을 직접 작성하거나 대화에 반복 출력하지 않는다.
 - Markdown 원본을 기존 cde-skills wiki 변환 기능으로 Confluence Storage Format으로 변환해 게시한다. 기본 경로는 `wiki_page.py create/update --body-file <원본.md> --format markdown`이다.
 - 매크로·기준 페이지의 표 서식 등 추가 처리가 필요하면 Markdown에서 변환한 결과에 필요한 서식만 보완한다. Markdown 원본을 유지하며 원본과 게시 내용을 맞춘다.
+- 기존 페이지 수정 전 최신 본문·버전을 읽고 Markdown 원본에 반영한다. 매크로·첨부·표가 변환 과정에서 유실되지 않도록 확인한다.
 - 게시 후 제목·상위 페이지·본문·링크와 Markdown이 원문 그대로 노출되지 않았는지 검증한다.
+- 최종 보고는 로컬 Markdown 경로·게시 URL·검증 결과만 간결하게 전달한다. 게시 요청이 없으면 Markdown 초안까지만 작성하고 게시 완료로 표현하지 않는다.
 
 ## 위키 목차 형식 (2026-10-28)
 
