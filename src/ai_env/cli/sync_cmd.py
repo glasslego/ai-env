@@ -76,6 +76,8 @@ def sync(
             ) from error
         for preference_target in preference_targets:
             console.print(f"{'Would sync' if dry_run else 'Synced'}: {preference_target}")
+        if not preference_targets:
+            console.print("선호 설정이 이미 정본과 같습니다.")
         return
 
     if instructions_only:

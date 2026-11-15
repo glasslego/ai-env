@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from .config import get_project_root
-from .wiki_documents import _atomic_write
+from .file_io import atomic_write
 
 PROTECTED_KEYS = {
     "model",
@@ -23,6 +23,7 @@ PROTECTED_KEYS = {
     "approval_policy",
     "sandbox_mode",
 }
+BACKUP_KEEP = 10
 
 
 def load_preferences(
@@ -59,28 +60,45 @@ def render_codex_preferences() -> str:
 
 
 def preference_targets() -> list[tuple[Literal["claude", "codex"], Path]]:
-    """배포·검사에 공통으로 사용하는 프로필과 설정 경로를 반환한다."""
+    """배포·검사에 공통으로 사용하는 프로필과 설정 경로를 반환한다.
+
+    프로필 디렉터리가 없는 대상은 제외해 쓰지 않는 프로필을 새로 만들지 않는다.
+    """
     home = Path.home()
-    targets: list[tuple[Literal["claude", "codex"], Path]] = [
+    candidates: list[tuple[Literal["claude", "codex"], Path]] = [
         ("claude", home / folder / "settings.json") for folder in (".claude", ".claude-personal")
     ]
     legacy = home / ".claude/settings.enterprise.json"
     if legacy.is_file():
-        targets.append(("claude", legacy))
-    targets.extend(
+        candidates.append(("claude", legacy))
+    candidates.extend(
         ("codex", home / folder / "config.toml") for folder in (".codex", ".codex-personal")
     )
-    return targets
+    return [(agent, path) for agent, path in candidates if path.parent.is_dir()]
+
+
+def _backup(target: Path, content: str, backups: Path) -> None:
+    """설정 파일별 비공개 백업을 만들고 최근 BACKUP_KEEP개만 남긴다."""
+    backups.mkdir(parents=True, exist_ok=True, mode=0o700)
+    prefix = f"{target.parent.name}--{target.name}-"
+    with tempfile.NamedTemporaryFile(
+        prefix=prefix, suffix=".bak", dir=backups, delete=False
+    ) as stream:
+        atomic_write(Path(stream.name), content.encode())
+    history = sorted(backups.glob(f"{prefix}*.bak"), key=lambda p: p.stat().st_mtime_ns)
+    for old in history[:-BACKUP_KEEP]:
+        old.unlink(missing_ok=True)
 
 
 def sync_agent_preferences(dry_run: bool = False) -> list[Path]:
     """전 대상 구문을 먼저 확인한 뒤 백업하고 선호 키만 원자적으로 병합한다.
 
     Args:
-        dry_run: 파일·디렉터리·백업을 만들지 않고 대상만 반환.
+        dry_run: 파일·디렉터리·백업을 만들지 않고 바뀔 대상만 반환.
 
     Returns:
-        선호를 적용한 프로필 경로. 같은 symlink 대상은 한 번만 기록한다.
+        내용이 바뀌는(dry_run이면 바뀔) 설정 경로. 이미 일치하는 대상은 제외하고
+        같은 symlink 대상은 한 번만 기록한다.
 
     Raises:
         ValueError: 선호에 보호 키가 있거나 대상 설정의 구문이 잘못된 경우.
@@ -108,17 +126,11 @@ def sync_agent_preferences(dry_run: bool = False) -> list[Path]:
             new = MCPConfigGenerator.merge_codex_config(old, codex)
             tomllib.loads(new)
         plans[target] = old, new
+    changed = {target: (old, new) for target, (old, new) in plans.items() if old != new}
     if not dry_run:
-        for target, (old, new) in plans.items():
-            if old == new:
-                continue
+        backups = home / ".ai-env/backups/agent-preferences"
+        for target, (old, new) in changed.items():
             if target.exists():
-                backups = home / ".ai-env/backups/agent-preferences"
-                backups.mkdir(parents=True, exist_ok=True, mode=0o700)
-                with tempfile.NamedTemporaryFile(
-                    prefix=f"{target.parent.name}-", suffix=".bak", dir=backups, delete=False
-                ) as stream:
-                    backup = Path(stream.name)
-                    _atomic_write(backup, old.encode())
-            _atomic_write(target, new.encode())
-    return list(plans)
+                _backup(target, old, backups)
+            atomic_write(target, new.encode())
+    return list(changed)

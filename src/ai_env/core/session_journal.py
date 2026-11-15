@@ -12,6 +12,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
+from .file_io import atomic_write
 from .session_storage import (
     KST,
     OWNER_FILE,
@@ -28,7 +29,6 @@ from .session_storage import (
     slug,
     split_record,
 )
-from .wiki_documents import _atomic_write
 
 Agent = Literal["codex", "claude"]
 Kind = Literal["work", "review", "fix", "checkpoint", "summary"]
@@ -178,7 +178,7 @@ def _append_checkpoint(path: Path, turn: str, turn_id: str, now: datetime) -> di
     metadata["updated"] = now.isoformat()
     # render_record가 머리말 뒤 빈 줄을 다시 붙이므로 기존 본문의 첫 줄바꿈은 뺀다.
     content = f"{body.removeprefix(NEWLINE)}\n{turn}"
-    _atomic_write(path, render_record(metadata, content).encode())
+    atomic_write(path, render_record(metadata, content).encode())
     return {"status": "appended", "path": str(path)}
 
 
@@ -278,7 +278,7 @@ def save_entry(
     with journal_lock(directory):
         owner = directory / OWNER_FILE
         if not owner.exists():
-            _atomic_write(owner, f"{data['repo']}\n".encode())
+            atomic_write(owner, f"{data['repo']}\n".encode())
         existing = next(directory.glob(f"*__{identity}__*.md"), None)
         if existing:
             if existing.is_symlink():
@@ -286,5 +286,5 @@ def save_entry(
             if entry.kind == "checkpoint":
                 return _append_checkpoint(existing, turn, data["turn_id"], now)
             return {"status": "unchanged", "path": str(existing)}
-        _atomic_write(path, body.encode())
+        atomic_write(path, body.encode())
     return {"status": "recorded", "path": str(path)}

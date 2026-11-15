@@ -13,10 +13,10 @@ from typing import cast
 
 import yaml
 
+from .file_io import atomic_write
 from .session_compaction import compact_entries
 from .session_journal import Agent, JournalEntry, list_entries, redact, save_entry
 from .session_storage import digest, project_directory, resolve_project
-from .wiki_documents import _atomic_write
 
 STATE_RETENTION_SECONDS = 7 * 24 * 60 * 60
 # SessionStart 안내: 후속 기록이 없는 아래 상태를 처리 대기로 먼저 보여준다.
@@ -164,7 +164,7 @@ def handle_hook(
         }
         state_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         state_path.parent.chmod(0o700)
-        _atomic_write(state_path, json.dumps(state, ensure_ascii=False).encode())
+        atomic_write(state_path, json.dumps(state, ensure_ascii=False).encode())
         return {}
     summary = _text(payload, "last_assistant_message")
     if not summary.strip():

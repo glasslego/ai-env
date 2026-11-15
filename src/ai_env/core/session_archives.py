@@ -7,8 +7,8 @@ import hashlib
 from pathlib import Path
 from urllib.parse import quote
 
+from .file_io import atomic_write
 from .session_storage import journal_lock, read_metadata, render_record
-from .wiki_documents import _atomic_write
 
 
 def read_entry_text(path: Path) -> str:
@@ -66,7 +66,7 @@ def archive_entry(path: Path) -> str:
         if archive.exists() and gzip.decompress(archive.read_bytes()) != original:
             raise ValueError("Existing archive does not match original")
         if not archive.exists():
-            _atomic_write(archive, packed)
+            atomic_write(archive, packed)
         if gzip.decompress(archive.read_bytes()) != original:
             raise ValueError("Archive verification failed; original retained")
         metadata.pop("path", None)
@@ -80,5 +80,5 @@ def archive_entry(path: Path) -> str:
         body += f"- 작업: {metadata.get('task', '')}\n- 상태: {metadata['report_status']}\n"
         body += f"- [원문 압축파일]({quote(str(archive.relative_to(path.parent)))})\n"
         body += f'- 원문 확인: `ai-env session show "{path}"`\n'
-        _atomic_write(path, render_record(metadata, body).encode())
+        atomic_write(path, render_record(metadata, body).encode())
     return "archived"

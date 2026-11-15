@@ -9,7 +9,6 @@ import fcntl
 import hashlib
 import os
 import re
-import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -18,6 +17,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 from .config import expand_path
+from .file_io import atomic_write
 from .session_storage import is_vault_journal
 
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
@@ -172,22 +172,6 @@ def search_wiki(vault: Path, query: str, limit: int = 5) -> list[SearchHit]:
     return sorted(hits, key=lambda h: (-h.score, h.kind != "synthesis", h.path))[:limit]
 
 
-def _atomic_write(path: Path, data: bytes) -> None:
-    """같은 디렉터리의 임시 파일에서 완전한 내용만 원자적으로 공개한다."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
-
-
 def register_document(
     vault: Path, source: Path, *, dry_run: bool = False, allow_private: bool = False
 ) -> RegistrationResult:
@@ -259,9 +243,9 @@ def register_document(
             raise ValueError(f"Snapshot content changed: {snapshot}")
         if write:
             if destination != source and not destination.exists():
-                _atomic_write(destination, data)
+                atomic_write(destination, data)
             registry.documents[str(source)] = record
-            _atomic_write(registry_path, (registry.model_dump_json(indent=2) + "\n").encode())
+            atomic_write(registry_path, (registry.model_dump_json(indent=2) + "\n").encode())
             result.status = "registered"
 
     if dry_run:

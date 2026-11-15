@@ -62,8 +62,9 @@ def test_preference_check_reports_invalid_and_missing_profiles_without_values(
 ) -> None:
     """잘못된 JSON과 객체가 아닌 설정을 오류로 남기고 다른 프로필도 검사한다."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    for folder in (".claude", ".claude-personal", ".codex", ".codex-personal"):
+        (tmp_path / folder).mkdir()
     path = tmp_path / relative
-    path.parent.mkdir()
     path.write_text(content)
     with patch("ai_env.core.doctor.load_preferences", return_value={"flag": False}):
         report = DoctorReport()

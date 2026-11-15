@@ -64,8 +64,28 @@ def test_preferences_preserve_profiles_and_symlink(setup_preferences: tuple[Path
     backups = list((home / ".ai-env/backups/agent-preferences").glob("*.bak"))
     assert len(backups) == 3
     assert all(p.stat().st_mode & 0o077 == 0 for p in backups)
-    sync_agent_preferences()
+    assert sync_agent_preferences(dry_run=True) == []
+    assert sync_agent_preferences() == []
     assert len(list((home / ".ai-env/backups/agent-preferences").glob("*.bak"))) == 3
+
+
+def test_preferences_skip_missing_profile_and_prune_backups(
+    setup_preferences: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """없는 프로필은 만들지 않고 설정 파일별 백업은 보존 개수만 남긴다."""
+    root, home = setup_preferences
+    (home / ".claude-personal/settings.json").unlink()
+    (home / ".claude-personal").rmdir()
+    monkeypatch.setattr("ai_env.core.preferences.BACKUP_KEEP", 1)
+    source = root / "config/agent_preferences.json"
+    for value in (False, True):
+        data = json.loads(source.read_text())
+        data["claude"]["spinnerTipsEnabled"] = value
+        source.write_text(json.dumps(data))
+        sync_agent_preferences()
+    assert not (home / ".claude-personal").exists()
+    backups = home / ".ai-env/backups/agent-preferences"
+    assert len(list(backups.glob(".claude--settings.json-*.bak"))) == 1
 
 
 def test_preferences_dry_run_and_preflight(setup_preferences: tuple[Path, Path]) -> None:
