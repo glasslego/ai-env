@@ -14,6 +14,7 @@ from ..core import (
     load_mcp_config,
     load_settings,
 )
+from ..core.preferences import render_codex_preferences
 from .vibe import generate_shell_functions
 
 
@@ -153,6 +154,7 @@ class MCPConfigGenerator:
             "",
         ]
 
+        lines.append(render_codex_preferences())
         for name, config in self._generate_mcp_servers_for_target("codex").items():
             lines.extend(self._codex_server_block(name, config))
 

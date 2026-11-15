@@ -24,6 +24,9 @@ from . import console, main
     is_flag=True,
     help="Claude·Codex 지침·rules·guides만 배포 (팀 저장소·인증·설정 제외)",
 )
+@click.option(
+    "--preferences-only", is_flag=True, help="Claude·Codex 선호만 병합 (모델·인증·권한 보존)"
+)
 @click.option("--claude-only", is_flag=True, help="Claude 글로벌 설정만 동기화")
 @click.option("--mcp-only", is_flag=True, help="MCP 설정만 동기화")
 @click.option("--skills-only", is_flag=True, help="스킬만 동기화 (빠른 동기화용)")
@@ -41,6 +44,7 @@ from . import console, main
 def sync(
     dry_run: bool,
     instructions_only: bool,
+    preferences_only: bool,
     claude_only: bool,
     mcp_only: bool,
     skills_only: bool,
@@ -49,6 +53,31 @@ def sync(
     skills_exclude: tuple[str, ...],
 ) -> None:
     """설정 파일 동기화 (ai-env → 각 대상)"""
+    if preferences_only:
+        if any(
+            (
+                instructions_only,
+                claude_only,
+                mcp_only,
+                skills_only,
+                skills_all,
+                skills_include,
+                skills_exclude,
+            )
+        ):
+            raise click.UsageError("--preferences-only는 다른 범위 옵션과 함께 사용할 수 없습니다.")
+        from ..core.preferences import sync_agent_preferences
+
+        try:
+            preference_targets = sync_agent_preferences(dry_run=dry_run)
+        except (OSError, ValueError) as error:
+            raise click.ClickException(
+                "선호 설정을 배포하지 못했습니다. 원본과 대상 설정의 구문·접근 권한을 확인하세요."
+            ) from error
+        for preference_target in preference_targets:
+            console.print(f"{'Would sync' if dry_run else 'Synced'}: {preference_target}")
+        return
+
     if instructions_only:
         if any((claude_only, mcp_only, skills_only, skills_all, skills_include, skills_exclude)):
             raise click.UsageError(

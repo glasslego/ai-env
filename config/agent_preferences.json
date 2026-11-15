@@ -1,0 +1,33 @@
+{
+  "claude": {
+    "autoCompactEnabled": true,
+    "idleCompaction": true,
+    "autoContinueAtUsageLimit": true,
+    "switchModelsOnFlag": false,
+    "spinnerTipsEnabled": false,
+    "feedbackDrafts": "off",
+    "prefersReducedMotion": true,
+    "alwaysThinkingEnabled": true,
+    "promptSuggestionEnabled": false,
+    "awaySummaryEnabled": true,
+    "fileCheckpointingEnabled": true,
+    "enableWorkflows": true,
+    "ultracode": false,
+    "workflowKeywordTriggerEnabled": false,
+    "workflowSizeGuideline": "small"
+  },
+  "codex": {
+    "model_verbosity": "low",
+    "hide_agent_reasoning": true,
+    "history": {
+      "persistence": "save-all"
+    },
+    "tui": {
+      "animations": false,
+      "show_tooltips": false,
+      "auto_recap": true,
+      "notifications": true,
+      "notification_condition": "unfocused"
+    }
+  }
+}

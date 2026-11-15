@@ -32,6 +32,7 @@ Spec-Task-Test-Commit 규칙의 단일 원본(SSOT)은 다음 파일입니다.
 가이드라인 수정 후 동기화:
 
 ```bash
+uv run ai-env sync --preferences-only  # 모델·인증·권한을 보존하고 Claude·Codex 선호만 병합
 uv run ai-env sync --instructions-only
 ```
 

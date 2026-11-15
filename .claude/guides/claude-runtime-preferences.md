@@ -5,7 +5,7 @@ Spec/Task: `spec-claude-preferences/task-focus-cost` · 2026-11-15.
 
 ## 적용값
 
-회사·개인 템플릿: `.claude/global/settings.json.template`, `settings.personal.json.template`.
+선호 정본: `config/agent_preferences.json`의 claude 항목. 회사·개인 템플릿 생성 시 공통 병합한다.
 실제 user 설정: `~/.claude/settings.json`, `~/.claude-personal/settings.json`.
 
 | /config 항목 | 설정 키 | 값 | 선택 이유 |
@@ -40,6 +40,7 @@ Spec/Task: `spec-claude-preferences/task-focus-cost` · 2026-11-15.
 ## 배포와 검증
 
 - 이번 적용은 기존 runtime JSON에 위 키 15개만 병합했다. 모델·인증·권한·hook 등 나머지 키가 동일함을 검증했고, 원본은 `~/.ai-env/backups/claude-preferences-<시각>/`에 600 권한으로 보관했다.
+- 선호만 재배포할 때는 `ai-env sync --preferences-only`를 사용한다. 공통 배포 절차는 `agent-runtime-preferences.md`를 따른다.
 - 이후 전체 글로벌 설정 배포는 템플릿 전체를 사용하는 `ai-env sync --claude-only`의 기존 동작이다. 모델 등 별도 runtime override도 템플릿과 비교한 뒤 실행한다.
 - `sync --instructions-only`는 CLAUDE/AGENTS·rules·guides 전용이다. 이 JSON 설정이나 모델은 배포하지 않는다.
 - JSON 구조와 기존 동기화 테스트를 확인했다. 실제 /config 화면·네트워크 호출·LLM 비용은 검증하지 않았다.

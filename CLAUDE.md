@@ -104,6 +104,7 @@ config/settings.yaml + config/mcp_servers.yaml  ← 설정 소스 (YAML)
 | `core/env_sync.py` | 팀 저장소 `.env`와 `~/.cde-skills.env`에 인증 배포, 백업·누락 방지·Cloud fallback 검증 |
 | `core/bedrock.py` | Claude Code on Bedrock setup helpers. |
 | `core/env_sync.py` | ai-env 원본에서 팀 저장소에 필요한 환경변수를 배포한다. |
+| `core/preferences.py` | 모델·인증·권한과 분리한 Claude·Codex 개인 선호 설정 배포. |
 | `cli/` | Click CLI + Rich UI (bedrock, doctor, generate, project, review, session, status, sync, wiki) |
 
 ### 환경변수 치환

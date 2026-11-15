@@ -14,6 +14,7 @@ import yaml
 
 from .codex_skills import copy_skill_tree_for_codex
 from .config import get_project_root, load_settings
+from .preferences import load_preferences
 from .secrets import get_secrets_manager
 
 # cmux 훅 스크립트 파일명
@@ -784,6 +785,11 @@ def _render_settings_template(template: Path, *, cmux_enabled: bool) -> str:
     sm = get_secrets_manager()
     content = sm.substitute(template.read_text())
 
+    preferences = load_preferences("claude", get_project_root())
+    if preferences:
+        data = json.loads(content)
+        data.update(preferences)
+        content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if not cmux_enabled:
         content = _strip_cmux_hooks(content)
 
