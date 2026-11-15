@@ -232,7 +232,7 @@ class MCPConfigGenerator:
 
         Codex Desktop/CLI가 직접 관리하는 plugins, marketplaces, desktop,
         project trust, node_repl 같은 섹션을 보존하면서 ai-env가 생성하는
-        모델, env, features.rmcp_client, MCP 서버 설정만 갱신한다.
+        생성 결과에 명시한 키와 MCP 서버 설정만 갱신한다. 원본에만 있는 섹션은 보존한다.
         """
         if not existing.strip():
             return generated
@@ -253,9 +253,10 @@ class MCPConfigGenerator:
 
         merged_lines = cls._merge_key_lines(existing_pre, generated_pre)
 
-        for section in ("env", "features"):
-            if section not in generated_sections:
-                continue
+        managed_sections = [
+            section for section in generated_order if cls._codex_mcp_server_name(section) is None
+        ]
+        for section in managed_sections:
             if merged_lines and merged_lines[-1] != "":
                 merged_lines.append("")
             existing_block = existing_sections.get(section, [f"[{section}]"])
@@ -268,7 +269,7 @@ class MCPConfigGenerator:
             merged_lines.extend(generated_sections[section])
 
         for section in existing_order:
-            if section in {"env", "features"}:
+            if section in managed_sections:
                 continue
             server_name = cls._codex_mcp_server_name(section)
             if server_name in generated_mcp_names:

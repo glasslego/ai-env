@@ -200,11 +200,11 @@ startup_timeout_sec = 30
         assert 'model = "gpt-5.5"' in result
         assert 'model_reasoning_effort = "xhigh"' in result
         assert 'notify = ["app", "turn-ended"]' in result
-        assert "[env]" not in result
-        assert 'EXISTING_ENV = "1"' not in result
-        assert "[features]" not in result
-        assert "rmcp_client" not in result
-        assert "js_repl" not in result
+        assert "[env]" in result
+        assert 'EXISTING_ENV = "1"' in result
+        assert "[features]" in result
+        assert "rmcp_client = false" in result
+        assert "js_repl = false" in result
         assert 'command = "old"' not in result
         assert "@modelcontextprotocol/server-brave-search" in result
         assert "[mcp_servers.node_repl]" in result
@@ -265,3 +265,38 @@ class TestDestructiveDenyRules:
             "Bash(hdfs dfs -rmr:*)",
         ):
             assert required in rules, f"missing HDFS deny rule: {required}"
+
+
+def test_preference_merge_preserves_native_state_and_unmanaged_keys() -> None:
+    """선호 설정 일부만 갱신해도 모델·권한·앱 상태·다른 section을 보존한다."""
+    import tomllib
+
+    existing = """model = "selected-model"
+approval_policy = "never"
+[features]
+memories = true
+[tui]
+show_tooltips = true
+screen_reader_detection_done = true
+[tui.model_availability_nux]
+"selected-model" = 4
+[history]
+max_bytes = 12345
+"""
+    patch = """model_verbosity = "low"
+[tui]
+show_tooltips = false
+animations = false
+[history]
+persistence = "save-all"
+"""
+    merged = MCPConfigGenerator.merge_codex_config(existing, patch)
+    data = tomllib.loads(merged)
+    assert data["model"] == "selected-model"
+    assert data["approval_policy"] == "never"
+    assert data["features"] == {"memories": True}
+    assert data["tui"]["screen_reader_detection_done"] is True
+    assert data["tui"]["model_availability_nux"] == {"selected-model": 4}
+    assert data["tui"]["show_tooltips"] is False
+    assert data["history"] == {"max_bytes": 12345, "persistence": "save-all"}
+    assert tomllib.loads(MCPConfigGenerator.merge_codex_config(merged, patch)) == data
