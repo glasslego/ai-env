@@ -9,6 +9,7 @@ import pytest
 from ai_env.core.doctor import (
     CheckResult,
     DoctorReport,
+    check_agent_preferences,
     check_env,
     check_skill_auth,
     check_sync_drift,
@@ -16,6 +17,69 @@ from ai_env.core.doctor import (
 )
 from ai_env.core.env_sync import sync_env_files
 from ai_env.mcp import MCPConfigGenerator
+
+
+def test_preference_check_preserves_profiles_and_reports_nested_drift(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """모델·추가 키·별도 프로필을 보존하고 관리 선호의 차이만 보고한다."""
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    prefs = {"claude": {"spinnerTipsEnabled": False}, "codex": {"tui": {"animations": False}}}
+    for folder in (".claude", ".claude-personal", ".codex", ".codex-personal"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / ".claude/settings.json").write_text(
+        '{"spinnerTipsEnabled": false, "model": "keep-me"}'
+    )
+    (tmp_path / ".claude-personal/settings.json").write_text('{"spinnerTipsEnabled": 0}')
+    codex = tmp_path / ".codex/config.toml"
+    codex.write_text("[tui]\nanimations = true\n[features]\nkeep = true\n")
+    (tmp_path / ".codex-personal/config.toml").symlink_to(codex)
+    before = {path: path.read_bytes() for path in tmp_path.glob(".*/*") if path.is_file()}
+    with patch("ai_env.core.doctor.load_preferences", side_effect=lambda agent: prefs[agent]):
+        report = DoctorReport()
+        check_agent_preferences(report)
+    by_name = {check.name: check for check in report.checks}
+    assert by_name[".claude/settings.json preferences"].status == "pass"
+    assert by_name[".claude-personal/settings.json preferences"].status == "warn"
+    assert "spinnerTipsEnabled" in by_name[".claude-personal/settings.json preferences"].message
+    for folder in (".codex", ".codex-personal"):
+        assert "tui.animations" in by_name[f"{folder}/config.toml preferences"].message
+    assert "keep-me" not in str(report.to_dict())
+    assert before == {path: path.read_bytes() for path in before}
+    assert not (tmp_path / ".ai-env").exists()
+
+
+@pytest.mark.parametrize(
+    ("relative", "content"),
+    [
+        (".claude/settings.json", '{"secret-value":'),
+        (".claude/settings.json", '["secret-value"]'),
+        (".codex/config.toml", 'secret = "secret-value'),
+    ],
+)
+def test_preference_check_reports_invalid_and_missing_profiles_without_values(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str, content: str
+) -> None:
+    """잘못된 JSON과 객체가 아닌 설정을 오류로 남기고 다른 프로필도 검사한다."""
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    path = tmp_path / relative
+    path.parent.mkdir()
+    path.write_text(content)
+    with patch("ai_env.core.doctor.load_preferences", return_value={"flag": False}):
+        report = DoctorReport()
+        check_agent_preferences(report)
+    assert report.failed == 1
+    assert report.warned == 3
+    assert "secret-value" not in str(report.to_dict())
+
+
+def test_preference_check_handles_invalid_source() -> None:
+    """정본 파싱 실패가 전체 doctor를 중단시키지 않고 값 없이 보고된다."""
+    with patch("ai_env.core.doctor.load_preferences", side_effect=ValueError("secret-value")):
+        report = DoctorReport()
+        check_agent_preferences(report)
+    assert report.failed == 1
+    assert "secret-value" not in str(report.to_dict())
 
 
 def test_skill_auth_reports_missing_email_and_portable_file(

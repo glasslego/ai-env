@@ -135,6 +135,7 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 | 재사용할 기술 문서·종합 작성 | `llm-wiki-workflow.md` |
 | 완료 기록·작업 재개·세션 정리 | `shared-session-journal.md` |
 | Claude·Codex 개인 선호 설정 배포 | `agent-runtime-preferences.md` |
+| 에이전트 환경 현행화·새 기능 도입·반복 오동작 개선 | `agent-workflow-evaluation.md` |
 | Claude Code /config·런타임 선호 설정 | `claude-runtime-preferences.md` |
 | 코드 구현·수정 | `development-conventions.md` |
 | 웹 UI 실행·검증 | `local-web-verification.md` |

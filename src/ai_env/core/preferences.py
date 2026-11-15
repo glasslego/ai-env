@@ -58,6 +58,21 @@ def render_codex_preferences() -> str:
     return content
 
 
+def preference_targets() -> list[tuple[Literal["claude", "codex"], Path]]:
+    """배포·검사에 공통으로 사용하는 프로필과 설정 경로를 반환한다."""
+    home = Path.home()
+    targets: list[tuple[Literal["claude", "codex"], Path]] = [
+        ("claude", home / folder / "settings.json") for folder in (".claude", ".claude-personal")
+    ]
+    legacy = home / ".claude/settings.enterprise.json"
+    if legacy.is_file():
+        targets.append(("claude", legacy))
+    targets.extend(
+        ("codex", home / folder / "config.toml") for folder in (".codex", ".codex-personal")
+    )
+    return targets
+
+
 def sync_agent_preferences(dry_run: bool = False) -> list[Path]:
     """전 대상 구문을 먼저 확인한 뒤 백업하고 선호 키만 원자적으로 병합한다.
 
@@ -76,18 +91,13 @@ def sync_agent_preferences(dry_run: bool = False) -> list[Path]:
     claude = load_preferences("claude")
     codex = render_codex_preferences()
     home = Path.home()
-    paths = [home / folder / "settings.json" for folder in (".claude", ".claude-personal")]
-    legacy = home / ".claude/settings.enterprise.json"
-    if legacy.is_file():
-        paths.append(legacy)
-    paths.extend(home / folder / "config.toml" for folder in (".codex", ".codex-personal"))
     plans: dict[Path, tuple[str, str]] = {}
-    for path in paths:
+    for agent, path in preference_targets():
         target = path.resolve()
         if target in plans:
             continue
         old = target.read_text() if target.exists() else ""
-        if path.suffix == ".json":
+        if agent == "claude":
             data = json.loads(old) if old.strip() else {}
             if not isinstance(data, dict):
                 raise ValueError("Claude settings must be a JSON object")

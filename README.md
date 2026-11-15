@@ -297,3 +297,5 @@ uv run ai-env sync-env
 Wiki Cloud에서 Jira 인증을 재사용하려면 같은 사이트의 `JIRA_URL`, `JIRA_EMAIL`, `JIRA_TOKEN`을 설정하고 `WIKI_TOKEN=''`로 별도 토큰을 명시적으로 비운다. 별도 `WIKI_TOKEN`이 있으면 Jira 토큰보다 먼저 사용된다. 명시적인 빈 값은 같은 Cloud 사이트·계정의 Jira 인증이 있는 경우에만 기존 Wiki 토큰을 대체할 수 있다.
 
 `ai-env doctor`는 Jira·Wiki 필수 변수와 배포 누락·차이·파일 권한을 검사한다. 값이 있는 것과 실제 인증 성공은 구분하며, doctor는 네트워크 요청을 보내지 않는다. 실제 조회는 cde-skills 클라이언트로 확인한다. 셸에서 인증 변수를 사용한다면 `ai-env sync` 후 `source ./generated/shell_exports.sh`로 갱신한다. 빈 Wiki override도 export하므로 기존 셸의 오래된 토큰을 비울 수 있다.
+
+Claude·Codex 회사/개인 프로필의 관리 선호도 정본과 비교한다. 차이는 값 없이 키 이름으로 보고하며 `sync --preferences-only`로 적용한다. 파일 일치와 실제 옵션 지원·에이전트 행동은 별도로 검증한다. 환경 개선 기준과 초기 평가 사례는 [에이전트 워크플로우 점검](docs/AGENT-WORKFLOW-REVIEW-2026-11-15.md)을 참고한다.

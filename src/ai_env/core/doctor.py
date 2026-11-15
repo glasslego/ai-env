@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,7 @@ from dotenv import dotenv_values
 
 from .config import expand_path, get_project_root, load_settings
 from .env_sync import ATLASSIAN_ENV_KEYS
+from .preferences import load_preferences, preference_targets
 from .secrets import get_secrets_manager
 
 
@@ -255,6 +257,55 @@ def check_sync_drift(report: DoctorReport) -> None:
             report.checks.append(CheckResult(name, "warn", "not found", "sync"))
 
 
+def _preference_drift(expected: dict[str, Any], actual: dict[str, Any]) -> list[str]:
+    """관리하는 선호 키만 비교하며 실제 값은 반환하지 않는다."""
+    drift: list[str] = []
+    for key, value in expected.items():
+        current = actual.get(key)
+        if isinstance(value, dict) and isinstance(current, dict):
+            drift.extend(f"{key}.{child}" for child in _preference_drift(value, current))
+        elif key not in actual or type(value) is not type(current) or value != current:
+            drift.append(key)
+    return drift
+
+
+def check_agent_preferences(report: DoctorReport) -> None:
+    """설정 파일의 선호 배포 차이를 읽기 전용으로 검사한다.
+
+    Args:
+        report: 결과를 추가할 보고서. 런타임의 옵션 지원·인증은 검사하지 않는다.
+    """
+    try:
+        expected = {"claude": load_preferences("claude"), "codex": load_preferences("codex")}
+    except (OSError, ValueError, UnicodeError):
+        report.checks.append(
+            CheckResult("agent preferences source", "fail", "invalid or unreadable source", "sync")
+        )
+        return
+    for agent, path in preference_targets():
+        if not expected[agent]:
+            continue
+        name = f"{path.parent.name}/{path.name} preferences"
+        if not path.is_file():
+            report.checks.append(CheckResult(name, "warn", "not deployed", "sync"))
+            continue
+        try:
+            content = path.read_text()
+            actual = json.loads(content) if agent == "claude" else tomllib.loads(content)
+            if not isinstance(actual, dict):
+                raise ValueError("Settings must be an object")
+            drift = _preference_drift(expected[agent], actual)
+        except (OSError, ValueError, UnicodeError):
+            report.checks.append(CheckResult(name, "fail", "invalid or unreadable config", "sync"))
+            continue
+        message = (
+            f"out of sync: {', '.join(drift)}; run 'ai-env sync --preferences-only'"
+            if drift
+            else "matches source (runtime support not checked)"
+        )
+        report.checks.append(CheckResult(name, "warn" if drift else "pass", message, "sync"))
+
+
 def check_shell(report: DoctorReport) -> None:
     """쉘 설정 검사"""
     settings = load_settings()
@@ -275,6 +326,7 @@ def run_doctor() -> DoctorReport:
     check_env(report)
     check_skill_auth(report)
     check_tools(report)
+    check_agent_preferences(report)
     check_sync_drift(report)
     check_shell(report)
 
