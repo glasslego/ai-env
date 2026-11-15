@@ -204,5 +204,20 @@
         ]
       }
     ]
-  }
+  },
+  "autoCompactEnabled": true,
+  "idleCompaction": true,
+  "autoContinueAtUsageLimit": true,
+  "switchModelsOnFlag": false,
+  "spinnerTipsEnabled": false,
+  "feedbackDrafts": "off",
+  "prefersReducedMotion": true,
+  "alwaysThinkingEnabled": true,
+  "promptSuggestionEnabled": false,
+  "awaySummaryEnabled": true,
+  "fileCheckpointingEnabled": true,
+  "enableWorkflows": true,
+  "ultracode": false,
+  "workflowKeywordTriggerEnabled": false,
+  "workflowSizeGuideline": "small"
 }
