@@ -166,6 +166,28 @@ def test_reviewer_failure_is_recorded_as_blocked(repo: Path, tmp_path: Path) -> 
     assert row["report_status"] == "blocked"
 
 
+@pytest.mark.parametrize("commit_change", [False, True])
+def test_review_cannot_approve_a_changed_target(
+    repo: Path, tmp_path: Path, commit_change: bool
+) -> None:
+    """리뷰 도중 파일 또는 HEAD가 바뀌면 승인 결과도 blocked로 기록한다."""
+    root = tmp_path / "logs"
+    original_head = git(repo, "rev-parse", "HEAD")
+
+    def concurrent_change(reviewer: Agent, project: Path, prompt: str, timeout: int) -> str:
+        if commit_change:
+            commit(project, "concurrent.py", "VALUE = 2\n")
+        else:
+            (project / "feature.py").write_text("VALUE = 2\n", encoding="utf-8")
+        return "VERDICT: approved"
+
+    with pytest.raises(RuntimeError, match="리뷰 중 HEAD 또는 작업 파일"):
+        request_review(repo, "codex", root=root, runner=concurrent_change)
+    (row,) = list_entries(repo, root, kind="review")
+    assert row["report_status"] == "blocked"
+    assert original_head[:12] in Path(str(row["path"])).read_text(encoding="utf-8")
+
+
 def test_hook_script_skips_reviewer_sessions(tmp_path: Path) -> None:
     repo_root = Path(__file__).resolve().parents[2]
     script = repo_root / ".claude" / "hooks" / "session_journal.sh"

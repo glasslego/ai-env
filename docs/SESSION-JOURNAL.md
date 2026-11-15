@@ -96,7 +96,7 @@ uv run --directory /Users/megan/work/glasslego/ai-env ai-env session --project "
 - parent는 같은 프로젝트의 실제 기록만 허용한다. 확인하지 않은 “가장 최신 기록”을 자동 승인하지 않는다.
 - recorded는 저장 완료, needs-review는 검토 대기, changes-requested는 수정 요청이다.
   approved는 실제 리뷰 결론으로만 명시하며 프로그램이 자동 부여하지 않는다.
-- 사람의 복붙은 필요 없지만, 두 에이전트를 자동 실행하거나 무한히 교차 리뷰하지는 않는다.
+- 기록 hook 자체는 상대 에이전트를 실행하지 않는다. 명시적 `ai-env review request` 또는 사용자가 허용한 오케스트레이션으로 독립 검토를 실행하고, 메인이 지적별 반영을 판단한다. 상세는 `.claude/guides/cross-model-orchestration.md`를 따른다. 재귀·무한 교차 리뷰는 하지 않는다.
 - 동일 세션/turn/내용의 hook 재전달은 멱등하다. 별도 수동 보고는 새 기록이며 명시적 ID로 재전달을 구분할 수 있다.
 
 ## 압축과 원문 확인

@@ -278,7 +278,8 @@ def request_review(
 
     Raises:
         ValueError: 커밋하지 않은 변경이 있거나 리뷰할 커밋이 없을 때.
-        RuntimeError: 리뷰어 실행이 실패했을 때. 이때도 blocked 기록은 남긴다.
+        RuntimeError: 리뷰어 실행 실패 또는 리뷰 중 HEAD·작업 파일이 바뀔 때.
+            이때도 blocked 기록은 남기며 승인으로 사용하지 않는다.
     """
     project = resolve_project(project)
     if git_output(project, "status", "--porcelain"):
@@ -302,12 +303,20 @@ def request_review(
     error: RuntimeError | None = None
     try:
         text = runner(reviewer, project, prompt, timeout)
+        if git_output(project, "rev-parse", "HEAD") != head_sha or git_output(
+            project, "status", "--porcelain"
+        ):
+            raise RuntimeError(
+                "리뷰 중 HEAD 또는 작업 파일이 변경됐다. 현재 변경을 확정한 뒤 다시 리뷰한다."
+            )
         status: Status = parse_verdict(text)
         summary = f"{header}- 판정: {status}\n\n## 리뷰 결과\n\n{text}\n"
     except RuntimeError as failure:
         error = failure
         status = "blocked"
-        summary = f"{header}- 판정: blocked (리뷰어 실행 실패)\n\n## 오류\n\n{failure}\n"
+        summary = (
+            f"{header}- 판정: blocked (리뷰어 실행 실패 또는 대상 변경)\n\n## 오류\n\n{failure}\n"
+        )
     saved = save_entry(
         JournalEntry(
             cwd=str(project),

@@ -9,6 +9,7 @@
 - 코드: 기존 유틸리티를 재사용하고 요청을 만족하는 최소 변경으로 구현한다. 불필요한 추상화·중복·미사용 코드를 줄이고, 바뀐 동작의 docstring·주석·문서를 함께 현행화한다.
 - 리뷰: 본인 변경의 리뷰 요청에는 코드 간결화·docstring 현행화·테스트 필요성 점검·같은 Task의 유사 커밋 묶기를 기본으로 포함한다. 읽기 전용·타인 PR 리뷰는 지적과 정리안만 작성한다. 실행 경계는 `pr-review-cleanup.md`를 따른다.
 - 테스트: 동작 변화·회귀·경계 조건·안전장치에 필요한 최소 테스트를 작성한다. 상수·구현 복사·중복 테스트를 추가하지 않는다. 기존 테스트를 통과시키려 삭제·완화하지 않고 저장소 필수 게이트는 유지한다. 관련 검증이 통과하면 근거 없는 반복 실행을 멈춘다.
+- 교차 검토: 복잡한 구현·설계·중요 리뷰는 독립 탐색과 읽기 전용 교차 검토를 기본 활용하고 메인이 근거를 대조해 반영한다. 같은 파일의 동시 수정·재귀 리뷰를 금지하며 도구/역할 분리와 실제 다른 모델의 검증을 구분한다. 상세는 `cross-model-orchestration.md`를 따른다.
 
 ## The Golden Rule
 When unsure about implementation details, ALWAYS ask the developer.
@@ -136,6 +137,7 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 | 완료 기록·작업 재개·세션 정리 | `shared-session-journal.md` |
 | Claude·Codex 개인 선호 설정 배포 | `agent-runtime-preferences.md` |
 | 에이전트 환경 현행화·새 기능 도입·반복 오동작 개선 | `agent-workflow-evaluation.md` |
+| 모델 교차 검토·복잡한 작업 분담·오케스트레이션 | `cross-model-orchestration.md` |
 | Claude Code /config·런타임 선호 설정 | `claude-runtime-preferences.md` |
 | 코드 구현·수정 | `development-conventions.md` |
 | 웹 UI 실행·검증 | `local-web-verification.md` |
