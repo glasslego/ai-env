@@ -148,6 +148,7 @@ Jira 이슈는 cde-skills `development/jira`, Confluence 문서는 cde-skills `p
 - 사용자 지시 완료 시 `.claude/rules/shared-session-journal.md`에 따라 Obsidian에 작업·검증·TODO를 Markdown으로 기록한다.
 - Claude·Codex를 전환할 때 현재 프로젝트의 동일 task 기록을 읽고, 리뷰·수정은 parent로 연결한다.
 - Stop은 checkpoint이며 성공 판정이 아니다. 세션 종료·7일 지난 기록은 원문을 보존하며 요약한다.
+- 사용자가 "오늘 여기까지", "세션 종료해줘"처럼 현재 세션 종료를 요청하면 `shared-session-journal.md`의 종료 절차에 따라 작업·TODO 기록 → 재사용할 지식의 로컬 LLM Wiki 정리 → 지원되는 세션 종료를 수행한다. 종료 동작의 실제 결과를 보고한다.
 - 저장·조회·정리 CLI: `ai-env session record|list|compact`. 상세 절차는 배포된 `shared-session-journal.md`를 따른다.
 
 ## 문서 작업과 LLM Wiki
