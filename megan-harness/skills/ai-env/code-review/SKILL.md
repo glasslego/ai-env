@@ -9,7 +9,7 @@ description: 코드·설계·스펙 정합성을 리뷰하고 요청된 개선�
 
 - 먼저 글로벌 guides의 `pr-review-cleanup.md`, 결과 작성 전 `wiki-jira-writing-style.md`를 읽는다. Claude는 `~/.claude/guides`, Codex는 `~/.codex/guides`를 사용한다.
 - 지정한 파일·디렉토리 전체 또는 명시한 PR/base 대비 변경을 검토한다. 범위가 없으면 현재 staged·unstaged 변경부터 확인한다. 변경이 없으면 최근 관련 Task/커밋을 찾아 범위를 명시하고 검토한다.
-- 본인 변경의 리뷰·개선 요청은 간결화·docstring 현행화·테스트 필요성·동일 Task 커밋 정리를 포함한다. 읽기 전용 요청·타인 PR·리뷰어 세션은 발견 사항과 정리안만 반환한다.
+- 본인 작업 리뷰는 `pr-review-cleanup.md`의 커밋 묶기·불필요/중복 코드 정리·필요한 로직 테스트만 유지·docstring 현행화를 별도 재요청 없이 적용하고 검증한다. 변경이 필요 없는 항목은 억지로 수정하지 않는다. 읽기 전용 요청·타인 PR·리뷰어 세션은 발견 사항과 정리안만 반환한다.
 - 원격 push·공유 이력 재작성은 리뷰 요청만으로 수행하지 않는다. ai-env main은 Task 단위 새 커밋으로 정리한다.
 
 ## 검토
