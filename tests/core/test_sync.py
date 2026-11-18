@@ -427,6 +427,7 @@ def test_sync_canonical_ranking_overrides_copy_without_changing_source(tmp_path:
     stale = dst / "old-skill"
     dst.mkdir()
     stale.symlink_to(personal)
+    link_state: tuple[int, int] | None = None
     for _ in range(2):
         _sync_skills_merged(project, dst, dry_run=False)
         assert (dst / "spark-debug").is_symlink()
@@ -435,6 +436,18 @@ def test_sync_canonical_ranking_overrides_copy_without_changing_source(tmp_path:
         assert (skill / "SKILL.md").read_text() == "canonical"
         assert (personal / "SKILL.md").read_text() == "old personal"
         assert not stale.is_symlink()
+        info = (dst / "spark-debug").lstat()
+        current_state = (info.st_ino, info.st_mtime_ns)
+        if link_state is not None:
+            assert current_state == link_state
+        link_state = current_state
+
+    # 이미 설치된 링크가 잘못된 원본으로 바뀌어도 정본으로 복구한다.
+    installed = dst / "spark-debug"
+    installed.unlink()
+    installed.symlink_to(personal)
+    _sync_skills_merged(project, dst, dry_run=False)
+    assert installed.resolve() == skill
 
 
 def test_sync_plugin_category_overrides_personal_and_preserves_dry_run(tmp_path: Path) -> None:

@@ -699,6 +699,7 @@ def _sync_skills_merged(
         Codex 0.125+는 SKILL.md 파싱이 엄격해 stale/잘못된 frontmatter가 남으면
         시작 시 경고를 출력한다. 따라서 dst의 현재 소스에 없는 스킬 서브디렉토리는
         제거한다. dotfile/`_`-prefix 디렉토리(`.system` 등)는 보존한다.
+        이미 같은 정본을 가리키는 링크는 다시 만들지 않는다.
     """
     if copy_fn is None:
         copy_fn = safe_copy_skill_tree
@@ -716,6 +717,8 @@ def _sync_skills_merged(
         for skill_dir in skill_dirs:
             target = dst / skill_dir.name
             if _is_canonical_team_skill(skill_dir):
+                if target.is_symlink() and target.resolve() == skill_dir.resolve():
+                    continue
                 if target.is_symlink():
                     target.unlink()
                 elif target.exists():
