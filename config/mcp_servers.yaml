@@ -239,3 +239,63 @@ mcp_servers:
     targets:
       - codex_desktop
       - claude_local
+
+  # DBox: Claude는 공식 플러그인, Codex는 공식 스킬의 조회 도구만 노출
+  dbox:
+    enabled: true
+    type: stdio
+    command: npx
+    args:
+      - --registry=https://npm.daumkakao.io
+      - -y
+      - "@kakao/dbox-mcp-proxy@latest"
+    startup_timeout_sec: 60
+    targets:
+      - codex
+    enabled_tools:
+      - get_my_requested_drafts
+      - get_job_detail
+      - get_my_approvals
+      - get_my_tasks
+      - get_db_groups_for_member
+      - search_db_groups
+      - get_db_group_info
+      - get_shared_db_group_infos
+      - get_db_group_members
+      - get_maintenance_schedule
+      - get_my_db_billing
+      - get_db_cost_estimate
+      - get_service_variables
+      - get_db_accesses
+      - get_db_accesses_by_owner
+      - get_db_access_requests
+      - get_db_access_requests_assigned
+      - get_db_accounts_by_group
+      - get_database_info
+      - get_database_info_by_cluster
+      - get_schemas
+      - get_tables
+      - get_collection_indexes
+      - get_extensions
+      - get_available_extensions
+      - get_user_info
+      - get_user_info_by_cluster
+      - get_user_privilege
+      - get_user_privilege_by_cluster
+      - get_ddl_request
+      - get_backup_histories
+      - get_partitions
+      - get_partition_logs
+      - get_alert_rules
+      - get_alert_channels
+      - get_cdc_processes
+      - get_traffic_replications
+      - get_mysql_log_size
+      - get_devsvc_regions
+      - get_dbms_versions
+      - get_cluster_types
+      - get_privileges
+      - get_collations
+      - get_flavor_codes
+      - get_company_codes
+      - get_catalog_codes

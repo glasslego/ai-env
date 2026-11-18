@@ -76,6 +76,7 @@ class MCPServerConfig(BaseModel):
     url_env: str | None = None  # URL 기반 서버용(sse/http)
     targets: list[str] = Field(default_factory=list)
     startup_timeout_sec: int | None = None  # Codex MCP startup timeout (seconds)
+    enabled_tools: list[str] | None = None  # Codex 도구 노출 allowlist, None은 필터 없음
 
 
 class MCPConfig(BaseModel):

@@ -102,6 +102,8 @@ class MCPConfigGenerator:
                     config["env"] = env
 
         if target == "codex":
+            if server.enabled_tools is not None:
+                config["enabled_tools"] = server.enabled_tools
             timeout = (
                 server.startup_timeout_sec
                 if server.startup_timeout_sec is not None
@@ -300,6 +302,8 @@ class MCPConfigGenerator:
 
         if "startup_timeout_sec" in config:
             lines.append(f"startup_timeout_sec = {config['startup_timeout_sec']}")
+        if "enabled_tools" in config:
+            lines.append(f"enabled_tools = {json.dumps(config['enabled_tools'])}")
 
         # stdio 서버 전용: 추가 환경변수 서브 테이블
         if not is_url_based and "env" in config:

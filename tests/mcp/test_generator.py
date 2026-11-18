@@ -1,5 +1,6 @@
 """Tests for MCP config generator."""
 
+import tomllib
 from unittest.mock import MagicMock, patch
 
 from ai_env.core.config import MCPServerConfig, Settings
@@ -25,6 +26,20 @@ class TestGenerateCodexConfig:
             mock_mcp.return_value = MagicMock(mcp_servers=mcp_servers)
             mock_settings.return_value = Settings()
             return MCPConfigGenerator(secrets)
+
+    def test_codex_tool_filter_preserves_allowlist_and_empty_deny_all(self) -> None:
+        """조회 allowlist와 빈 목록을 보존하고 다른 클라이언트에는 전달하지 않는다."""
+        for tools in (["get_tables", "search_db_groups"], []):
+            gen = self._make_generator(
+                {
+                    "dbox": MCPServerConfig(
+                        command="npx", targets=["codex", "claude_local"], enabled_tools=tools
+                    )
+                }
+            )
+            config = tomllib.loads(gen.generate_codex())["mcp_servers"]["dbox"]
+            assert config["enabled_tools"] == tools
+            assert "enabled_tools" not in gen.generate_claude_user_mcp_servers()["dbox"]
 
     def test_default_startup_timeout_for_codex(self):
         """codex 타겟은 기본 startup_timeout_sec=30 적용."""

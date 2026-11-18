@@ -204,5 +204,16 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "dbox@dbox-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "dbox-skills": {
+      "source": {
+        "source": "git",
+        "url": "https://github.daumkakao.com/DBP-Public/dbox-skills.git"
+      }
+    }
   }
 }

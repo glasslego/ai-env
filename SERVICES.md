@@ -37,6 +37,15 @@ Jira는 cde-skills `development/jira`, Wiki는 `productivity/wiki` 스킬을 사
 | **cdp-mcp-server** | `CDP_MCP_URL` | CDP (Customer Data Platform) |
 | **browserbase** | `BROWSERBASE_MCP_URL` | Browserbase 브라우저 래퍼 |
 
+## DBox
+
+| 서버 | 타입 | 인증 | 용도 |
+|------|------|------|------|
+| **dbox** | stdio (npx, `@kakao/dbox-mcp-proxy`) | 공식 SSO | Codex 조회 전용 46개 도구. 기본 dev, prod 명시 필요 |
+
+Claude Code는 공식 `dbox@dbox-skills` 플러그인과 사람 확인 훅을 사용한다.
+공용 진입점: `dbox-access`. 설치·업데이트: [.claude/guides/dbox-integration.md](.claude/guides/dbox-integration.md).
+
 ## 서비스 비활성화
 
 `config/mcp_servers.yaml`에서 `enabled: false` 설정 후 `uv run ai-env sync`.
