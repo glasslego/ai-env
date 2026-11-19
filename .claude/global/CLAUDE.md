@@ -56,6 +56,7 @@
 | 모델 교차 검토·복잡한 작업 분담·오케스트레이션 | `cross-model-orchestration.md` |
 | Claude Code /config·런타임 선호 설정 | `claude-runtime-preferences.md` |
 | 초기 설정·MCP 승인·시크릿 검사·비대화형 실행 | `agent-setup-details.md` |
+| 비공개 데이터·secure 테이블·Rabbit private 계정·Airflow private Trino | `private-trino.md` |
 | 코드 구현·수정 | `development-conventions.md` |
 | 웹 UI 실행·검증 | `local-web-verification.md` |
 | 이전 세션 재개·인계 탐색 | `handoff-context.md` |

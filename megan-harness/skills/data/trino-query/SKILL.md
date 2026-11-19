@@ -20,6 +20,11 @@ Trino 의 catalog 를 통해 동일 데이터를 조회한다 (예: `hive.{db}.{
 - "/trino \"SELECT ...\"", "trino 로 조회", "iceberg 테이블 카운트"
 - 사용자가 Hive/Spark SQL 작성 요청 시 Trino 로 변환 후 실행
 
+## 비공개 데이터셋
+
+- 비공개·secure 데이터 또는 `tb_user_birth_info_secure` 요청은 실행 전 글로벌 guides의 `private-trino.md`를 읽는다. 전용 계정과 `RABBIT_TRINO_PRIVATE_*`를 사용하고 일반 계정·Redash·cdp fallback으로 우회하지 않는다. 새 환경변수 이름만 추가했다고 클라이언트가 자동 선택하는 것으로 보지 않는다.
+- Airflow는 관련 이미지에 반영된 경우 `--trino_group=rabbit-private`를 선택한다. private 결과에 `--save`를 기본 적용하지 않는다.
+
 ## 동작
 
 ```

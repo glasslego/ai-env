@@ -63,4 +63,8 @@ outputs:
 # providers / mcp_servers 가 직접 안 쓰지만 코드가 .env 에서 읽는 키들.
 # 여기 추가된 key 는 `ai-env sync` 시 .env.example 에 placeholder 로 자동 반영된다.
 # 실제 값은 .env 에서만 관리 (gitignored, 600 권한 권장).
-extra_env_keys: []
+extra_env_keys:
+  - key: RABBIT_TRINO_PRIVATE_USER
+    description: Rabbit 비공개 데이터셋 전용 서비스 계정 (일반 계정과 분리)
+  - key: RABBIT_TRINO_PRIVATE_PASSWORD
+    description: Rabbit 비공개 데이터셋 전용 계정 비밀번호 (로컬 .env 전용)
