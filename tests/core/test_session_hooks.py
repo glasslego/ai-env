@@ -44,7 +44,8 @@ def test_hook_wrapper_uses_event_cwd_not_shell_cwd(tmp_path: Path) -> None:
     assert rows[0]["cwd"] == str(project)
 
 
-def test_recorder_in_both_profiles_and_codex_without_cmux() -> None:
+@pytest.mark.parametrize("cmux_enabled", [False, True])
+def test_recorder_in_both_profiles_and_codex_event_timeouts(cmux_enabled: bool) -> None:
     repo = Path(__file__).resolve().parents[2]
     for profile in ("settings.json.template", "settings.personal.json.template"):
         config = json.loads((repo / ".claude" / "global" / profile).read_text())
@@ -55,7 +56,7 @@ def test_recorder_in_both_profiles_and_codex_without_cmux() -> None:
                 for hook in group["hooks"]
                 if "session_journal.sh" in hook["command"] and "claude" in hook["command"]
             ] == [JOURNAL_HOOK_TIMEOUT_SECONDS]
-    config = json.loads(_codex_hooks_json(Path("/tmp/with space"), cmux_enabled=False))
+    config = json.loads(_codex_hooks_json(Path("/tmp/with space"), cmux_enabled=cmux_enabled))
     for event in ("SessionStart", "UserPromptSubmit", "Stop", "SessionEnd"):
         journal = [
             hook
@@ -63,8 +64,12 @@ def test_recorder_in_both_profiles_and_codex_without_cmux() -> None:
             for hook in group["hooks"]
             if "session_journal.sh" in hook["command"] and "codex" in hook["command"]
         ]
-        # SessionEnd 정리가 Codex에서만 먼저 끊기지 않도록 Claude와 같은 제한을 쓴다.
-        assert [hook["timeout"] for hook in journal] == [JOURNAL_HOOK_TIMEOUT_SECONDS]
+        # Codex 제품 경계: SessionEnd만 최대 3초이며 일반 기록 제한은 유지한다.
+        expected_timeout = 3 if event == "SessionEnd" else JOURNAL_HOOK_TIMEOUT_SECONDS
+        assert [hook["timeout"] for hook in journal] == [expected_timeout]
+    assert all(
+        hook["timeout"] == 3 for group in config["hooks"]["SessionEnd"] for hook in group["hooks"]
+    )
 
 
 def test_hook_module_entry_keeps_json_contract(tmp_path: Path) -> None:

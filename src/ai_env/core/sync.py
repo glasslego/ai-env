@@ -19,8 +19,9 @@ from .secrets import get_secrets_manager
 
 # cmux 훅 스크립트 파일명
 _CMUX_HOOK_SCRIPT = "cmux_notify.sh"
-# SessionEnd 정리까지 포함한 공용 기록 hook 제한. Claude 템플릿 값과 같아야 한다.
+# 일반 기록 hook 제한. Codex SessionEnd는 제품의 별도 상한을 따른다.
 JOURNAL_HOOK_TIMEOUT_SECONDS = 30
+CODEX_SESSION_END_TIMEOUT_SECONDS = 3
 CDE_RANKING_SKILLS = "cde-ranking-skills"
 CDE_RANKING_BASE_BRANCH = "develop"
 CDE_RANKING_BASE_REMOTE = "origin"
@@ -912,20 +913,24 @@ def _codex_matcher(*commands: str | dict[str, str | int], matcher: str = "") -> 
 
 
 def _codex_hooks_json(hooks_dir: Path, *, cmux_enabled: bool) -> str:
-    """Generate Codex hooks.json without unsupported async fields."""
+    """Codex hooks.json을 생성하며 동기 SessionEnd의 3초 상한을 지킨다."""
     session_start = f"bash '{hooks_dir / 'session_start.sh'}'"
     session_end = f"bash '{hooks_dir / 'session_end.sh'}'"
     pre_compact = f"bash '{hooks_dir / 'pre_compact.sh'}'"
     security_guard = f"bash '{hooks_dir / 'security_guard.sh'}'"
     event_log = f"bash '{hooks_dir / 'hook_event_log.sh'}'"
     cmux = f"bash '{hooks_dir / _CMUX_HOOK_SCRIPT}'"
-    journal = _codex_hook(
-        f"bash '{hooks_dir / 'session_journal.sh'}' codex", JOURNAL_HOOK_TIMEOUT_SECONDS
-    )
+    journal_command = f"bash '{hooks_dir / 'session_journal.sh'}' codex"
+    journal = _codex_hook(journal_command, JOURNAL_HOOK_TIMEOUT_SECONDS)
 
     notify_hooks = [event_log]
     if cmux_enabled:
         notify_hooks.append(cmux)
+
+    session_end_hooks = [
+        _codex_hook(command, CODEX_SESSION_END_TIMEOUT_SECONDS)
+        for command in (session_end, *notify_hooks, journal_command)
+    ]
 
     data = {
         "hooks": {
@@ -942,7 +947,7 @@ def _codex_hooks_json(hooks_dir: Path, *, cmux_enabled: bool) -> str:
             ],
             "PostToolUse": [_codex_matcher(*notify_hooks)],
             "PreCompact": [_codex_matcher(pre_compact, *notify_hooks)],
-            "SessionEnd": [_codex_matcher(session_end, *notify_hooks, journal)],
+            "SessionEnd": [_codex_matcher(*session_end_hooks)],
             "Stop": [_codex_matcher(*notify_hooks, journal)],
             "TaskCompleted": [_codex_matcher(*notify_hooks)],
             "Notification": [_codex_matcher(*notify_hooks)],

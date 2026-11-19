@@ -54,6 +54,7 @@
 - 즉시 정리: `session compact --older-than-days 7 --archive`. 세션 지정은 `--session-id ID --agent codex|claude`(`--archive`를 붙이면 기간과 무관하게 즉시 보관).
 - 자동 요약은 발췌와 원문 링크다. 실제 의미 기반 압축은 에이전트가 완료 보고를 작성할 때 수행한다.
 - 종료 이벤트가 없으면 자동 정리도 실행되지 않는다. hook 미지원·미신뢰 환경에서는 CLI로 기록·정리한다.
+- Codex 공식 동작상 열린 대화 보관·삭제, 정상 종료 등은 SessionEnd를 발생시킨다. 단순 대화 전환은 즉시 종료가 아니다. Codex SessionEnd 훅은 동기·최대 3초이므로 긴 정리·LLM Wiki 종합은 종료 요청을 받은 에이전트가 먼저 수행한다. 훅 자체는 Wiki 등록·종합을 실행하지 않는다([공식 문서](https://learn.chatgpt.com/docs/hooks#sessionend)).
 - 훅은 완료를 강제하거나 리뷰를 자동 실행하지 않는다. Codex의 훅 신뢰 설정을 임의 변경하지 않는다.
 - 누적 checkpoint를 매번 전부 읽지 않는다. 관련 task의 work/review/fix와 요약에서 필요한 원문만 읽는다.
 - 운영 기록을 매 응답마다 LLM Wiki에 등록하지 않는다. 재사용할 지식이 있는 완료 보고·기술 문서만
