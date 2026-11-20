@@ -50,6 +50,7 @@
 | CDE 랭킹 저장소 또는 CDETEAM Jira 작업의 커밋 | `commit-message.md` (저장소 규칙이 있으면 그것 우선) |
 | 경력·면접·기술 학습, 유의미한 설계·성능·품질 개선 기록 | `career-evidence-learning.md` |
 | 재사용할 기술 문서·종합 작성 | `llm-wiki-workflow.md` |
+| 문제 조사·검증 후 한 문단씩 함께 제안서 작성 | `collaborative-proposal.md` |
 | 완료 기록·작업 재개·세션 정리 | `shared-session-journal.md` |
 | Claude·Codex 개인 선호 설정 배포 | `agent-runtime-preferences.md` |
 | 에이전트 환경 현행화·새 기능 도입·반복 오동작 개선 | `agent-workflow-evaluation.md` |
