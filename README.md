@@ -40,6 +40,10 @@ uv run ai-env sync --instructions-only
 - `~/.claude/CLAUDE.md`, `~/.claude/rules/` (Claude Code)
 - `~/.codex/AGENTS.md`, `~/.codex/rules/`, `~/.codex/skills/`, `~/.codex/commands/`, `~/.codex/project-profile.yaml` (Codex CLI)
 
+### ECC 참고 자료
+
+새 유틸·의존성·연동을 추가하기 전에 기존 구현을 찾는 공통 개발 지침은 ECC의 `search-first`를 참고했습니다. [ECC 원본 저장소](https://github.com/affaan-m/ECC) · [ai-env 적용 분석](docs/ECC-ADOPTION-2026-11-21.md)
+
 ## 문서 작업의 LLM Wiki 연계
 
 공용 에이전트 규칙은 재사용할 문서 작성 전 기존 지식을 검색하고, 저장 후 출처를 등록하도록 한다.
