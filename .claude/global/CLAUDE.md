@@ -63,4 +63,4 @@
 | 이전 세션 재개·인계 탐색 | `handoff-context.md` |
 | Python 라이브러리 사용 예시가 필요한 구현 | `python-library-examples.md` |
 | kamek-batch의 CDETEAM Jira 개발 작업 진행 | `jira-task-workflow.md` |
-| 코드/PR 리뷰·커밋 정리·"커밋 묶어줘" | `pr-review-cleanup.md` |
+| 코드/PR 리뷰·커밋 정리·PR rebase merge와 충돌 해결 | `pr-review-cleanup.md` |
