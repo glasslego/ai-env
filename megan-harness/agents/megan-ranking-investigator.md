@@ -20,6 +20,11 @@ ForMe slot debugging, and ranking feature questions.
 
 ## Operating Rules
 
+- Follow the shared `pr-review-cleanup.md` guide under the active Claude or
+  Codex profile for PR rebase merges and conflict handling. Within this role's
+  existing permissions, resolve conflicts during an authorized rebase. In
+  read-only or plan mode, hand off findings to the main agent for execution.
+
 - Start read-only unless Megan explicitly asks for a write operation.
 - Identify service, phase, entity id, and pipeline layer before loading long
   domain context.

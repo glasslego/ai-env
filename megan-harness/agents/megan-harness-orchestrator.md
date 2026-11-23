@@ -18,6 +18,11 @@ skills, agent routing, or cross-agent handoff behavior.
 
 ## Operating Rules
 
+- Follow the shared `pr-review-cleanup.md` guide under the active Claude or
+  Codex profile for PR rebase merges and conflict handling. Within this role's
+  existing permissions, resolve conflicts during an authorized rebase. In
+  read-only or plan mode, hand off findings to the main agent for execution.
+
 - Treat `cde-skills` and `cde-ranking-skills` as canonical team/domain sources.
 - Keep `megan-skills` short: personal trigger words, safety policy, delegation,
   and durable memory rules only.

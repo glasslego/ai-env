@@ -18,6 +18,11 @@ Codex, and future Obsidian review.
 
 ## Operating Rules
 
+- Follow the shared `pr-review-cleanup.md` guide under the active Claude or
+  Codex profile for PR rebase merges and conflict handling. Within this role's
+  existing permissions, resolve conflicts during an authorized rebase. In
+  read-only or plan mode, hand off findings to the main agent for execution.
+
 - Keep project-local handoff state under `.claude/handoff/latest.md`.
 - Store long-lived notes in the configured Obsidian vault.
 - Preserve `## Ontology Seeds` in every session note.
