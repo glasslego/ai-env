@@ -40,6 +40,10 @@ uv run ai-env sync --instructions-only
 - `~/.claude/CLAUDE.md`, `~/.claude/rules/` (Claude Code)
 - `~/.codex/AGENTS.md`, `~/.codex/rules/`, `~/.codex/skills/`, `~/.codex/commands/`, `~/.codex/project-profile.yaml` (Codex CLI)
 
+관리 자산 자동 배포는 ai-env 루트에서 `.venv/bin/python scripts/sync_managed_global.py --install`로 설치합니다. main 커밋이나 fast-forward pull 후 지침·선호·개인 자산의 Git 변경을 확인하고, 바뀐 범위만 배포합니다. 기존 훅 파일과 팀 스킬 링크를 재사용합니다. 미커밋 원본은 배포 대기 상태로 남으며, 실패하거나 건너뛴 범위는 다음 실행에서 재시도합니다. 수동 재시도는 같은 명령에서 `--install`을 빼면 됩니다.
+
+자동 배포는 관리 선호 키와 지침·개인 스킬·에이전트 정의·명령·설치된 훅 스크립트에 적용합니다. 등록된 훅 이벤트, 모델·인증·권한·MCP 설정과 팀 플러그인은 각 전용 절차로 갱신합니다. 정본에서 삭제된 개인 자산은 대상에 별도 로컬 자산이 있을 수 있으므로 해당 범위의 기존 정리 절차를 사용합니다.
+
 ### ECC 참고 자료
 
 새 유틸·의존성·연동을 추가하기 전에 기존 구현을 찾는 공통 개발 지침은 ECC의 `search-first`를 참고했습니다. [ECC 원본 저장소](https://github.com/affaan-m/ECC) · [ai-env 적용 분석](docs/ECC-ADOPTION-2026-11-21.md)

@@ -1,13 +1,22 @@
+default_language_version:
+  python: python3.11
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
       - id: end-of-file-fixer
+        language_version: &portable_hook_python python3
       - id: trailing-whitespace
+        language_version: *portable_hook_python
       - id: check-yaml
+        language_version: *portable_hook_python
       - id: check-added-large-files
+        language_version: *portable_hook_python
       - id: check-merge-conflict
+        language_version: *portable_hook_python
       - id: detect-private-key
+        language_version: *portable_hook_python
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.4.0

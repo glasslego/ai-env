@@ -79,8 +79,8 @@ LATEST="${HANDOFF_DIR}/latest.md"
 
 mkdir -p "$ARCHIVE_DIR"
 
-# 기존 latest.md가 있으면 archive로 이동
-if [[ -f "$LATEST" ]]; then
+# 자동 요약은 직접 작성한 작업 인계를 대체하지 않는다.
+if [[ -f "$LATEST" ]] && ! grep -Fxq -- '- Checkpoint: explicit' "$LATEST"; then
     # latest.md의 Date 줄에서 날짜 추출, 없으면 현재 시간 사용
     PREV_DATE="$(grep -m1 '^- Date:' "$LATEST" | sed 's/.*: //' | tr ' :' '_' || echo "")"
     PREV_ID="$(grep -m1 '^- Session:' "$LATEST" | sed 's/.*: //' || echo "unknown")"

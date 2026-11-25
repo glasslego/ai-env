@@ -37,6 +37,7 @@
 
 | 스킬 | 트리거 | 상태 | 출처 |
 |---|---|---|---|
+| agent-workflow | “교차 리뷰까지”, “Claude/Codex에 넘겨줘” | 공통 구현·검증·리뷰·인계 | megan.won |
 | airflow-ops | `/airflow`, "DAG 상태/트리거" | **shipped (P5.5)** — delete 차단 | cde-skills/orchestration/airflow 위임 |
 | flink-ops | `/flink`, "flink job", "job 상태" | **shipped (P5.5)** — cancel 차단 | cde-skills/orchestration/flink 위임 |
 
