@@ -87,7 +87,7 @@ uv run ai-env sync --claude-only
 ### ③ 문서화
 - README.md, CLAUDE.md, AGENTS.md 업데이트
 - 사용법 및 예제 추가
-- 재사용할 결과 문서는 `.claude/rules/llm-wiki-workflow.md`에 따라 작성 전 Wiki 검색, 저장 후 출처 등록과 관련 종합 갱신
+- 과거 판단·운영 사례·개념을 찾을 때는 `.claude/guides/llm-wiki-workflow.md`의 질문별 진입점과 출처 링크를 따른다. 조회는 읽기 전용이며, 재사용할 문서를 작성한 경우에만 등록·종합 절차를 적용한다.
 
 ---
 
