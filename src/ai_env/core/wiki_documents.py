@@ -9,6 +9,9 @@ import fcntl
 import hashlib
 import os
 import re
+import sqlite3
+from collections.abc import Iterator
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -51,7 +54,7 @@ class SearchHit(BaseModel):
     title: str
     kind: Literal["synthesis", "source"]
     status: str
-    score: int
+    score: int | float
     excerpt: str
 
 
@@ -117,21 +120,9 @@ def _match(
     )
 
 
-def search_wiki(vault: Path, query: str, limit: int = 5) -> list[SearchHit]:
-    """종합 페이지와 등록 출처를 키워드 검색한다. 파일을 수정하지 않는다.
-
-    Args:
-        vault: 기존 Vault 경로.
-        query: 한글·영문 키워드. 부분 일치 결과도 반환한다.
-        limit: 반환할 최대 결과 수.
-
-    Raises:
-        ValueError: 빈 질의·잘못된 제한·손상된 등록 정보가 있을 때.
-    """
-    vault = resolve_vault(str(vault))
-    if not re.search(r"\w", query) or limit < 1:
-        raise ValueError("Non-empty query and positive limit required")
-    hits: list[SearchHit] = []
+def _search_documents(
+    vault: Path,
+) -> Iterator[tuple[str, str, str, Literal["source", "synthesis"], str]]:
     wiki = _contained(vault, Path("wiki"))
     for path in sorted(wiki.rglob("*.md")):
         if path.is_symlink() or not path.resolve().is_relative_to(vault):
@@ -141,16 +132,13 @@ def search_wiki(vault: Path, query: str, limit: int = 5) -> list[SearchHit]:
         meta = yaml.safe_load(match.group(1)) if match else {}
         if not isinstance(meta, dict) or meta.get("note_type") != "synthesis":
             continue
-        hit = _match(
+        yield (
             str(path.relative_to(vault)),
             title,
             body,
-            query,
             "synthesis",
             str(meta.get("status", "unknown")),
         )
-        if hit:
-            hits.append(hit)
     for record in _registry(vault).documents.values():
         path = _contained(vault, Path(record.snapshot))
         if record.private or not path.is_file():
@@ -159,14 +147,54 @@ def search_wiki(vault: Path, query: str, limit: int = 5) -> list[SearchHit]:
         changed = hashlib.sha256(data).hexdigest() != record.sha256
         if changed and Path(record.origin) != path:
             raise ValueError(f"Snapshot content changed: {record.snapshot}")
-        hit = _match(
-            record.snapshot,
-            title,
-            body,
-            query,
-            "source",
-            "source_changed" if changed else "registered",
-        )
+        yield record.snapshot, title, body, "source", "source_changed" if changed else "registered"
+
+
+def search_wiki(
+    vault: Path, query: str, limit: int = 5, *, method: Literal["keyword", "bm25"] = "keyword"
+) -> list[SearchHit]:
+    """종합 페이지와 등록 출처를 키워드 검색한다. 파일을 수정하지 않는다.
+
+    Args:
+        vault: 기존 Vault 경로.
+        query: 한글·영문 키워드. 부분 일치 결과도 반환한다.
+        limit: 반환할 최대 결과 수.
+        method: 기존 부분 일치 검색 또는 SQLite FTS5 BM25 토큰 검색.
+
+    Raises:
+        ValueError: 빈 질의·잘못된 제한·손상된 등록 정보가 있을 때.
+    """
+    vault = resolve_vault(str(vault))
+    if not re.search(r"\w", query) or limit < 1:
+        raise ValueError("Non-empty query and positive limit required")
+    hits: list[SearchHit] = []
+    documents = _search_documents(vault)
+    if method == "bm25":
+        terms = re.findall(r"\w+", query)
+        expression = " OR ".join(f'"{term}"' for term in terms)
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute(
+                "CREATE VIRTUAL TABLE notes USING fts5(path UNINDEXED, title, body, kind UNINDEXED, status UNINDEXED)"
+            )
+            db.executemany("INSERT INTO notes VALUES (?, ?, ?, ?, ?)", documents)
+            rows = db.execute(
+                "SELECT path, title, kind, status, -bm25(notes,0,3,1), snippet(notes,2,'','','…',20) "
+                "FROM notes WHERE notes MATCH ? ORDER BY bm25(notes,0,3,1), path LIMIT ?",
+                (expression, limit),
+            )
+            return [
+                SearchHit(
+                    path=path,
+                    title=title,
+                    kind=kind,
+                    status=status,
+                    score=score,
+                    excerpt=excerpt[:240],
+                )
+                for path, title, kind, status, score, excerpt in rows
+            ]
+    for path, title, body, kind, status in documents:
+        hit = _match(path, title, body, query, kind, status)
         if hit:
             hits.append(hit)
     return sorted(hits, key=lambda h: (-h.score, h.kind != "synthesis", h.path))[:limit]

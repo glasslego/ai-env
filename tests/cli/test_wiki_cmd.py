@@ -20,6 +20,11 @@ def test_register_and_search_use_configured_vault(tmp_path: Path) -> None:
     result = runner.invoke(main, ["wiki", "search", "검색 자동화"])
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["results"][0]["title"] == "지식 종합"
+    result = runner.invoke(main, ["wiki", "search", "검색 자동화", "--method", "bm25"])
+    assert result.exit_code == 0, result.output
+    hit = json.loads(result.output)["results"][0]
+    assert hit["title"] == "지식 종합"
+    assert hit["score"] > 0
 
 
 def test_explicit_vault_dry_run_and_invalid_inputs(tmp_path: Path) -> None:

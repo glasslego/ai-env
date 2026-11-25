@@ -1,6 +1,8 @@
 """문서 작업에서 호출하는 LLM Wiki 검색·등록 CLI."""
 
+import sqlite3
 from pathlib import Path
+from typing import Literal
 
 import click
 import yaml
@@ -23,13 +25,16 @@ def wiki(ctx: click.Context, vault_path: str | None) -> None:
 @wiki.command("search")
 @click.argument("query")
 @click.option("--limit", type=click.IntRange(1, 100), default=5, show_default=True)
+@click.option(
+    "--method", type=click.Choice(["keyword", "bm25"]), default="keyword", show_default=True
+)
 @click.pass_obj
-def search(vault: Path, query: str, limit: int) -> None:
+def search(vault: Path, query: str, limit: int, method: Literal["keyword", "bm25"]) -> None:
     """종합 페이지·등록 출처를 읽기 전용으로 검색하고 JSON 반환."""
     try:
-        hits = search_wiki(vault, query, limit)
+        hits = search_wiki(vault, query, limit, method=method)
         console.print_json(data={"results": [hit.model_dump() for hit in hits]})
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, ValueError, sqlite3.Error, yaml.YAMLError) as error:
         raise click.ClickException(str(error)) from error
 
 

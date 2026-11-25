@@ -8,6 +8,8 @@
 ```bash
 # 다른 프로젝트에서도 같은 CLI 사용
 uv run --directory /Users/megan/work/glasslego/ai-env ai-env wiki search "배치 성능 정합성" --limit 3
+# 선택 검색. 실행마다 메모리에 FTS5 인덱스를 구성한다. 기본 검색과 등록 시 추천은 keyword를 사용한다.
+uv run --directory /Users/megan/work/glasslego/ai-env ai-env wiki search "Spark shuffle" --method bm25
 uv run --directory /Users/megan/work/glasslego/ai-env ai-env wiki register /absolute/path/design.md --dry-run
 uv run --directory /Users/megan/work/glasslego/ai-env ai-env wiki register /absolute/path/design.md
 ```
