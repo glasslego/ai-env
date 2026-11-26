@@ -79,6 +79,8 @@ created: 2026-10-29
     작업 전 00_session 전체와 수정 노트를 tar.gz로 백업하고 복원을 검증한다.
   - Tests: 비저장소 cwd의 `_misc` 경로, 같은 이름 다른 저장소의 해시 분리 유지.
 
+- [x] TASK-08: PATH에 ai-env·uv가 없는 셸에서 설치된 CLI로 대상 프로젝트의 기록을 저장하고 재조회한다.
+
 ## 가정
 
 - macOS/Linux 개인 로컬 환경. 파일 잠금은 fcntl 사용.

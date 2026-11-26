@@ -5,7 +5,7 @@
 - 하나의 사용자 지시를 끝냈을 때 최종 응답 전에 `ai-env session record`로 기록한다.
 - 하나의 지시가 진행 중이면 작업 완료로 기록하지 않는다. 자동 Stop hook은 세션·날짜별 checkpoint 노트 1개에 stopped turn을 이어 붙인다.
 - 중단·테스트 실패·승인 대기는 보고에 명시한다. 성공·완료·리뷰 승인을 추정하지 않는다.
-- CLI 실행: `uv run --directory /Users/megan/work/glasslego/ai-env ai-env session --project "현재 프로젝트 절대경로" ...`.
+- 기본 호출은 `/Users/megan/work/glasslego/ai-env/.venv/bin/ai-env session --project "$PWD" record ...`다. 대상 프로젝트에서 실행하거나 `--project`에 실제 작업 경로를 준다. PATH 검색이나 가상환경 활성화는 필요 없다. 설치본이 없을 때는 `uv run --directory /Users/megan/work/glasslego/ai-env ai-env session --project "$PWD" record ...`로 재시도한다. 성공 응답의 저장 경로를 확인한다.
 - 완료 보고 Markdown에는 수행한 Spec/Task·변경·실행한 검증과 결과·미해결/TODO·다음 리뷰 요청을 쓴다.
   credential·민감한 원문·도구 출력 전체·내부 추론은 넣지 않는다.
 - `record --agent codex|claude --kind work|review|fix --title "짧은 주제" --task "Spec/Task" --body-file "보고.md"`.

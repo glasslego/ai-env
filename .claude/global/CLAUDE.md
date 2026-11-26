@@ -17,7 +17,7 @@
 ## 세션·지식
 
 - 시작 시 cwd의 `.claude/handoff/latest.md`를 읽고 헤더 cwd가 일치할 때만 적용한다. 다르면 경고하고 확인 전 적용하지 않는다. 재개·프로젝트 탐색은 `handoff-context.md`와 필요 시 `handoff-resume`을 따른다.
-- 지시 완료 전 `shared-session-journal.md`에 따라 Obsidian에 작업·검증·TODO를 기록한다. 같은 task 기록을 재사용하고 리뷰/수정은 parent로 연결한다. Stop은 checkpoint이며 성공 판정이 아니다.
+- 지시 완료 전 `shared-session-journal.md`의 venv CLI 절대경로로 Obsidian에 작업·검증·TODO를 기록한다. 같은 task 기록을 재사용하고 리뷰/수정은 parent로 연결한다. Stop은 checkpoint이며 성공 판정이 아니다.
 - 명시적 현재 세션 종료 요청은 작업·TODO 기록 → 재사용할 지식의 로컬 LLM Wiki 정리 → 지원되는 종료 순으로 처리한다. 단순 감사·향후 정책 설정은 종료로 보지 않는다. 실패·실제 종료 결과를 보고한다.
 - 기존 판단·운영 사례·개념을 묻는 질문은 `llm-wiki-workflow.md`에 따라 질문별 허브에서 근거 노트로 이동해 해당 문단을 확인한다. 단순 조회는 읽기 전용이다.
 - 재사용할 설계·리서치·회고·세션 종합은 `llm-wiki-workflow.md`에 따라 작성 전 검색, 로컬 Markdown 저장 후 등록·관련 종합 최대 3개 갱신을 수행한다. 원본·개인 해석·경력 원본을 보존하고 개인/투자는 명시 지정만 허용한다. 지침·템플릿·단순 링크는 등록하지 않는다. 등록과 종합·사용자 검토는 구분한다.
