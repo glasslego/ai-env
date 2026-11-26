@@ -80,7 +80,9 @@ def sync_env_files(project_root: Path, dry_run: bool = False) -> list[Path]:
         )
         targets.append((name, target, required))
     # checkout이나 다른 에이전트의 marketplace 설정에 의존하지 않는 공식 fallback.
-    portable_keys = {key for key in values if key.startswith(("JIRA_", "WIKI_", "CDE_SKILLS_"))}
+    portable_keys = {
+        key for key in values if key.startswith(("JIRA_", "WIKI_", "CDE_SKILLS_", "ITEMBOX_SKILL_"))
+    }
     if portable_keys:
         targets.append(
             ("global fallback", Path.home() / ".cde-skills.env", portable_keys | ATLASSIAN_ENV_KEYS)

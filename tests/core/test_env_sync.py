@@ -62,6 +62,7 @@ def test_global_fallback_without_team_checkout_preserves_other_credentials(tmp_p
     """플러그인만 설치해도 공통 fallback을 읽으며 관련 없는 비밀값은 보존한다."""
     (tmp_path / ".env").write_text(
         "JIRA_TOKEN='current token'\nJIRA_EMAIL=test@example.com\nONLY_AI=private\n"
+        "ITEMBOX_SKILL_CLIENT_SECRET=fixture\n"
     )
     target = Path.home() / ".cde-skills.env"
     target.write_text("JIRA_TOKEN=old\nOTHER_SERVICE=keep\n")
@@ -73,6 +74,7 @@ def test_global_fallback_without_team_checkout_preserves_other_credentials(tmp_p
         "JIRA_TOKEN": "current token",
         "JIRA_EMAIL": "test@example.com",
         "OTHER_SERVICE": "keep",
+        "ITEMBOX_SKILL_CLIENT_SECRET": "fixture",
     }
     assert target.stat().st_mode & 0o777 == 0o600
 

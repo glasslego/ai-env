@@ -458,3 +458,7 @@ ai-env/
   Claude/Codex team·personal 프로필 전체에 동기화한다.
 - 검증: Claude native rules 복사, Codex rules 미러 + AGENTS.md 인덱스,
   personal 프로필 심링크를 pytest로 확인한다.
+
+## itembox KASS 전환 (TASK-itembox-kass)
+
+- 운영·sandbox KASS 스킬 자격증명은 ai-env 원본에서 팀 checkout과 플러그인 공용 fallback에 배포한다. 기존 사용자 정의 인증 보존과 파일 모드 0600은 유지한다.
