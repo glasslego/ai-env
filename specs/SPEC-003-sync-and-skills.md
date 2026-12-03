@@ -462,3 +462,7 @@ ai-env/
 ## itembox KASS 전환 (TASK-itembox-kass)
 
 - 운영·sandbox KASS 스킬 자격증명은 ai-env 원본에서 팀 checkout과 플러그인 공용 fallback에 배포한다. 기존 사용자 정의 인증 보존과 파일 모드 0600은 유지한다.
+
+## TASK-team-refresh — 팀 스킬 정기 갱신
+
+매일 09:00 KST에 두 팀 저장소의 origin/develop을 확인한다. develop 체크아웃은 fast-forward로만 갱신하고 랭킹 작업 브랜치는 기존 sync overlay를 사용한다. 마지막으로 반영한 소스가 같으면 배포를 생략한다.
