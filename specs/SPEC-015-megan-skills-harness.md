@@ -67,3 +67,7 @@ clear ownership boundaries:
   because SSH to `github.daumkakao.com:22` timed out.
 - After VPN connection, both symlinked repositories pulled successfully and were
   already up to date.
+
+## TASK-merged-local-cleanup
+
+Claude와 Codex가 담당한 PR의 머지 완료를 확인하면 해당 로컬 작업 브랜치와 사용이 끝난 연결 worktree를 정리한다. 정확한 PR·커밋·사용 상태를 확인할 수 없으면 보존한다.

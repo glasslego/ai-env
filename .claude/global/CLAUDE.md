@@ -37,6 +37,7 @@
 
 ## 브랜치
 
+- 담당 PR 머지 확인 후 해당 로컬 작업 브랜치와 사용이 끝난 worktree를 자동 정리한다. 머지 근거·보존 조건은 `pr-review-cleanup.md`를 따른다.
 - 브랜치·worktree 이름에 codex/claude 등 도구 이름을 넣지 않는다. Jira는 키 그대로, Jira 없으면 KST 생성시각 `CDETEAM-NOJIRA-YYYYMMDDHH`. prefix·요약 slug 없이 같은 이름을 worktree에도 사용한다.
 - 예외: `/Users/megan/work/glasslego/ai-env`는 main 단일 브랜치에서 작업·검증·커밋한다. 작업 브랜치·worktree·모든 merge/PR merge 금지. 원격 갱신은 `git pull --ff-only`, 불가하면 멈추고 보고한다. push는 요청 범위에서만 수행한다.
 

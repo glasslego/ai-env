@@ -46,3 +46,11 @@
 2. base가 앞섰거나 최신 base와 충돌하면 PR **작업 브랜치**를 최신 base 위에 rebase한다. 충돌은 양쪽 diff·호출부·테스트를 확인해 변경 의도를 살리는 방향으로 즉시 해결하고 `git rebase --continue`로 끝까지 진행한다. 파일 전체를 한쪽 버전으로 일괄 선택하지 않는다. 근거만으로 결정할 수 없는 동작 변경은 충돌 위치와 선택지를 짚어 확인한다.
 3. rebase 후 PR diff, 충돌 관련 동작과 필수 검증을 확인한다. 허용된 작업 브랜치 원격 갱신에는 확인한 기존 head SHA를 지정한 `--force-with-lease=refs/heads/<head>:<old_sha>`를 사용한다. 원격 head가 바뀌었으면 다시 대조하고, base 브랜치에는 직접 push하지 않는다.
 4. PR의 새 head와 최신 base, 필수 CI·리뷰·머지 조건을 다시 확인한다. 대기 중 base가 또 바뀌어 충돌하면 최신 기준으로 다시 해결한다. 조건을 통과하면 요청 범위에서 PR을 rebase merge하고 실제 머지 상태를 재조회한다.
+
+## PR 머지 후 로컬 정리 (megan-custom)
+
+- 직접 머지했거나 담당 PR의 머지 완료를 확인한 시점에 그 PR 한 건만 정리한다. 읽기 전용 리뷰, ai-env 자체, 원격 브랜치, 기본·보호·장기 유지 브랜치는 제외한다. 저장소별 보존 규칙과 사용자의 보존 요청을 우선한다.
+- PR API에서 MERGED, head 저장소·브랜치·최종 SHA, 실제 base와 merge commit을 재조회한다. 최신 base를 fetch하고 merge commit이 base 이력에 포함되며 로컬 브랜치 tip이 병합된 PR의 최종 head SHA와 정확히 같은지 확인한다. squash/rebase merge도 이 근거를 사용한다. 추가 커밋·같은 이름의 다른 저장소·불분명한 근거는 보존한다.
+- git worktree list --porcelain으로 체크아웃 위치를 찾는다. 주 체크아웃은 삭제하지 않는다. 현재 작업 전용 주 체크아웃에서 해당 브랜치를 사용 중이면 작업 종료·깨끗한 상태를 확인한 뒤 기존 로컬 base로 일반 switch한다. 다른 세션 사용 중이거나 사용 여부가 불명확하면 건너뛴다.
+- 연결 worktree는 이번 작업용이며 사용이 끝난 경우에만 제거한다. 잠금, 진행 중인 Git 작업, 미커밋·미추적·무시 파일(세션 기록 포함), 서브모듈 로컬 변경을 점검한다. 하나라도 남으면 worktree와 브랜치를 모두 보존한다. worktree 밖으로 이동한 후 git worktree remove를 사용하며 강제 삭제하지 않는다.
+- 삭제 직전 브랜치 SHA와 체크아웃 여부를 재확인한다. 병합 증거를 확인한 바로 그 로컬 ref만 git update-ref -d "refs/heads/$branch" "$merged_head_sha"로 삭제한다. SHA가 바뀌면 중단한다. 삭제 후 ref와 연결 worktree 부재를 확인하고 정리 결과 또는 보존 사유를 한 줄로 남긴다.
