@@ -71,3 +71,7 @@ clear ownership boundaries:
 ## TASK-merged-local-cleanup
 
 Claude와 Codex가 담당한 PR의 머지 완료를 확인하면 해당 로컬 작업 브랜치와 사용이 끝난 연결 worktree를 정리한다. 정확한 PR·커밋·사용 상태를 확인할 수 없으면 보존한다.
+
+## TASK-epic-compact-labels
+
+개인 epic-curator를 기본 진입점으로 사용한다. 일반 본문은 표준 제목을 유지하고 짧게 쓰며, 라벨 계획과 Jira 재조회는 작성·수정의 완료 기준에 포함한다. 팀의 라벨 등록·필수 rubric·쓰기 승인 규칙을 재사용한다.
