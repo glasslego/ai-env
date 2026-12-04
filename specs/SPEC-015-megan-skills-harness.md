@@ -78,4 +78,4 @@ Claude와 Codex가 담당한 PR의 머지 완료를 확인하면 해당 로컬 �
 
 ## TASK-cde-docs-destination
 
-megan.won이 cde-docs에 신규 문서를 작성할 때 랭킹은 `docs/ranking/`, 그 외 주제는 `docs/megan_misc/`로 보낸다. 지정된 경로와 기존 문서의 위치는 유지한다. 팀 게시 도구에는 선택한 경로를 명시한다.
+megan.won이 cde-docs에 신규 문서를 작성할 때 랭킹은 `docs/ranking/`, 일반 AI·에이전트는 `docs/megan-agent/`, 그 외 주제는 `docs/megan_misc/`로 보낸다. 지정된 경로와 기존 문서의 위치는 유지한다. 팀 게시 도구에는 선택한 경로를 명시한다.

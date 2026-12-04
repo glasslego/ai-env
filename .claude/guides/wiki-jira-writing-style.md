@@ -25,9 +25,9 @@
 
 ## cde-docs 개인 문서 경로
 
-- 새 문서의 기본 경로는 랭킹 주제면 `docs/ranking/`, 그 외는 `docs/megan_misc/`다. 랭킹 파이프라인·피처·서빙·실험처럼 주된 내용이 랭킹이면 `ranking`을 선택한다.
+- 새 문서는 주제로 분류한다. 랭킹 파이프라인·피처·서빙·실험은 AI 사용 여부와 관계없이 `docs/ranking/`에 둔다. 일반 AI 도구·코딩 에이전트·오케스트레이션·프롬프트·모델 활용은 `docs/megan-agent/`, 나머지는 `docs/megan_misc/`에 둔다.
 - 사용자 지정 경로, 기존 문서 수정 위치, 팀 전용 게시 모드가 요구하는 경로를 우선한다. 기존 Markdown·HTML과 첨부파일은 현재 경로에서 수정한다.
-- 팀 `development/cde-docs` 스킬을 사용한다. 로컬 초안과 게시 대상에 동일한 분류를 적용한다. 게시 요청이 있으면 `publish_doc.py --dest-dir docs/ranking` 또는 `--dest-dir docs/megan_misc`를 지정하고 dry-run에서 최종 경로를 확인한다. 사이트 사이드바 그룹과 폴더 경로는 각자 기존 설정을 따른다.
+- 팀 `development/cde-docs` 스킬을 사용한다. 로컬 초안과 게시 대상에 동일한 분류를 적용한다. 게시 요청이 있으면 `publish_doc.py --dest-dir`에 선택한 폴더를 지정하고 dry-run에서 최종 경로를 확인한다. 사이트 사이드바 그룹과 폴더 경로는 각자 기존 설정을 따른다.
 
 ## Jira Epic
 

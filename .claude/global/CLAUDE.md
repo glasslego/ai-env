@@ -27,7 +27,7 @@
 ## 문서·도구
 
 - Jira·Epic·Agit·위키·리뷰 결과·PR·커밋 작성 전 `wiki-jira-writing-style.md`를 읽는다. 개인 표현·분량 규칙을 우선하되 팀 API·필수 필드·검증·권한은 유지한다. Epic은 `epic-curator`를 사용한다.
-- cde-docs에서 새 개인 문서는 랭킹이면 `docs/ranking/`, 그 외는 `docs/megan_misc/`에 작성한다. 대상 경로와 게시는 `wiki-jira-writing-style.md`를 따른다.
+- cde-docs에서 새 개인 문서는 랭킹이면 `docs/ranking/`, 일반 AI·에이전트면 `docs/megan-agent/`, 그 외는 `docs/megan_misc/`에 작성한다. 대상 경로와 게시는 `wiki-jira-writing-style.md`를 따른다.
 - Confluence는 로컬 Markdown 작성·검토 → cde-skills 변환 → 요청 범위 게시 → 저장 결과 재조회. 긴 Storage HTML을 직접 쓰지 않는다.
 - Jira는 cde-skills `development/jira`, Wiki는 `productivity/wiki`. 인증 정본은 ai-env `.env`, 배포는 `ai-env sync-env`(팀 저장소·`~/.cde-skills.env`). 공통 loader 실행 전 빈 `os.getenv`로 누락을 단정하지 않는다. 문제 시 `ai-env doctor`로 key·배포 차이를 확인하고 값은 출력하지 않는다. Cloud의 빈 `WIKI_TOKEN`·`WIKI_EMAIL`은 Jira fallback일 수 있다.
 - 웹 UI는 `local-web-verification.md`에 따라 빈 포트의 로컬 서버와 사용자 일반 브라우저로 확인한다. 자동화/테스트 브라우저 실행·다른 서버 종료/재사용·운영 인증 코드 변경은 하지 않는다. URL·포트·HTTP/로그 검증을 보고한다.
