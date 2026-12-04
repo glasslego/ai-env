@@ -72,6 +72,7 @@ def test_parse_verdict_uses_last_line_and_defaults_to_changes() -> None:
     assert parse_verdict("VERDICT: approved\n수정\nVERDICT: changes-requested") == (
         "changes-requested"
     )
+    assert parse_verdict("VERDICT: approved\n미확인 조건") == "changes-requested"
     assert parse_verdict("판정 줄 없음") == "changes-requested"
 
 

@@ -62,12 +62,12 @@ def archive_entry(path: Path) -> str:
         archive = directory / (path.name + ".gz")
         if archive.is_symlink():
             raise ValueError("Archive must not be a symlink")
-        packed = gzip.compress(original, mtime=0)
-        if archive.exists() and gzip.decompress(archive.read_bytes()) != original:
-            raise ValueError("Existing archive does not match original")
-        if not archive.exists():
-            atomic_write(archive, packed)
+        existed = archive.exists()
+        if not existed:
+            atomic_write(archive, gzip.compress(original, mtime=0))
         if gzip.decompress(archive.read_bytes()) != original:
+            if existed:
+                raise ValueError("Existing archive does not match original")
             raise ValueError("Archive verification failed; original retained")
         metadata.pop("path", None)
         metadata.update(

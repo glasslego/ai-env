@@ -527,7 +527,7 @@ claude() {{
     }}
 
     _save_cooldown_state() {{
-        # cooldown 상태를 파일로 영속 저장 (다음 세션에서 복원)
+        # 현재 실행에서 발생한 cooldown 상태를 진단용으로 저장
         [[ -z "$_fb_log_dir" ]] && return 0
         mkdir -p "$_fb_log_dir" 2>/dev/null
         local _cf="${{_fb_log_dir}}/.fallback_cooldown"
@@ -535,29 +535,6 @@ claude() {{
         for ((j=0; j<${{#agents[@]}}; j++)); do
             [[ ${{entry_cooldown_epochs[$j]}} -gt 0 ]] && printf '%s\\t%s\\n' "${{agents[$j]}}" "${{entry_cooldown_epochs[$j]}}" >> "$_cf"
         done
-    }}
-
-    _load_cooldown_state() {{
-        # 이전 세션의 cooldown 상태 복원
-        [[ -z "$_fb_log_dir" ]] && return 0
-        local _cf="${{_fb_log_dir}}/.fallback_cooldown"
-        [[ ! -f "$_cf" ]] && return 0
-        local now_epoch=$(date +%s)
-        local _loaded=0
-        while IFS=$'\\t' read -r _agent _epoch; do
-            [[ -z "$_agent" || -z "$_epoch" ]] && continue
-            for ((j=0; j<${{#agents[@]}}; j++)); do
-                if [[ "${{agents[$j]}}" == "$_agent" && $_epoch -gt $now_epoch ]]; then
-                    entry_cooldown_epochs[$j]=$_epoch
-                    _loaded=1
-                fi
-            done
-        done < "$_cf"
-        # 만료된 cooldown 항목 정리 (파일에 유효한 것만 남김)
-        _save_cooldown_state
-        if [[ $_loaded -eq 1 ]]; then
-            printf '\\r\\033[36mℹ 이전 세션 cooldown 상태 복원됨\\033[0m\\r\\n'
-        fi
     }}
 
     # 옵션 파싱

@@ -55,16 +55,19 @@ REPOSITORY_SHAPE_QUERIES = frozenset(
 )
 
 
-def git_output(project: Path, *arguments: str) -> str:
-    """git 명령의 표준 출력을 반환한다. 실패하면 빈 문자열.
+def git_output(project: Path, *arguments: str, strict: bool = False) -> str:
+    """git 명령의 표준 출력을 반환한다. 기본 모드에서 실패하면 빈 문자열.
 
     Args:
         project: git을 실행할 디렉터리.
         *arguments: git 하위 명령과 인자.
+        strict: 실패를 빈 출력 대신 오류로 처리한다.
 
     Returns:
         앞뒤 공백을 제거한 출력. 저장소 구조 조회는 프로세스 안에서 캐시한다.
     """
+    if strict:
+        return _run_git(project, arguments, strict=True)
     if arguments in REPOSITORY_SHAPE_QUERIES:
         return _cached_git_output(str(project), arguments)
     return _run_git(project, arguments)
@@ -75,7 +78,7 @@ def _cached_git_output(project: str, arguments: tuple[str, ...]) -> str:
     return _run_git(Path(project), arguments)
 
 
-def _run_git(project: Path, arguments: tuple[str, ...]) -> str:
+def _run_git(project: Path, arguments: tuple[str, ...], *, strict: bool = False) -> str:
     try:
         result = subprocess.run(
             ["git", "-C", str(project), *arguments],
@@ -84,9 +87,15 @@ def _run_git(project: Path, arguments: tuple[str, ...]) -> str:
             timeout=3,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired) as error:
+        if strict:
+            raise ValueError(f"Git {arguments[0]} could not complete") from error
         return ""
-    return result.stdout.strip() if result.returncode == 0 else ""
+    if result.returncode:
+        if strict:
+            raise ValueError(f"Git {arguments[0]} failed (exit {result.returncode})")
+        return ""
+    return result.stdout.strip()
 
 
 def resolve_project(project: Path) -> Path:

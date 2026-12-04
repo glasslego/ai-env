@@ -191,7 +191,11 @@ def _append_checkpoint(path: Path, turn: str, turn_id: str, now: datetime) -> di
 
 
 def save_entry(
-    entry: JournalEntry, root: Path | None = None, *, dry_run: bool = False
+    entry: JournalEntry,
+    root: Path | None = None,
+    *,
+    dry_run: bool = False,
+    verified_head: str | None = None,
 ) -> dict[str, str]:
     """기록을 잠금 아래 한 번만 저장하고 기존 기록은 변경하지 않는다.
 
@@ -201,6 +205,7 @@ def save_entry(
         entry: 에이전트 보고와 명시적 메타데이터.
         root: 선택적 저장소 루트.
         dry_run: 파일을 만들지 않고 미리보기.
+        verified_head: 실행자가 이미 검토 대상으로 확정한 커밋.
 
     Returns:
         recorded/appended/unchanged/would_record 상태와 저장 경로.
@@ -222,7 +227,7 @@ def save_entry(
     data["repo"] = repository_identity(project)
     data["scope"] = entry.scope if entry.scope != "unclassified" else project_scope(project)
     data["branch"] = git_output(project, "branch", "--show-current")
-    data["head"] = git_output(project, "rev-parse", "HEAD")
+    data["head"] = verified_head or git_output(project, "rev-parse", "HEAD")
     match = re.search(r"(?<![A-Z0-9])[A-Z][A-Z0-9_]*-\d+(?!\d)", data["branch"])
     data["jira"] = entry.jira or (match.group() if match else "")
     # turn ID가 없는 checkpoint도 재전달 판정에 쓰지 않도록 고유 ID를 준다.

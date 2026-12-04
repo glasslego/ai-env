@@ -26,13 +26,5 @@ if [ -f "$state" ] && [ "$(cat "$state")" = "$revision" ]; then
     echo 'Team skills already current.'
     exit 0
 fi
-overlay=.claude/worktrees/cde-ranking-skills-rebased
-if [ -d "$overlay" ]; then
-    test -f "$overlay/.git" && ! git -C "$overlay" symbolic-ref -q HEAD &&
-        test -z "$(git -C "$overlay" status --porcelain --ignored)" || {
-        echo 'Ranking sync worktree contains local state. Retaining it.' >&2
-        exit 1
-    }
-fi
-.venv/bin/ai-env sync --skills-only --skills-include cde-skills --skills-include cde-ranking-skills
+.venv/bin/ai-env sync --skills-only
 printf '%s\n' "$revision" > "$state"

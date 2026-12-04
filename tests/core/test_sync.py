@@ -524,6 +524,12 @@ def test_collect_cde_ranking_skills_uses_develop_rebased_worktree(tmp_path):
     )
     assert any(source.is_relative_to(sync_worktree) for source in sources)
 
+    local_file = sync_worktree / "local-notes.md"
+    local_file.write_text("keep")
+    with pytest.raises(RuntimeError, match="contains local state"):
+        _collect_skill_sources(project_root)
+    assert local_file.read_text() == "keep"
+
 
 def test_collect_cde_ranking_skills_fetches_origin_develop_for_rebase(tmp_path):
     """동기화 전 origin/develop을 fetch해 최신 develop 위의 skill view를 만든다."""

@@ -29,7 +29,7 @@ MAX_HISTORY_CHARACTERS = 4000
 HISTORY_LIMIT = 4
 # 이전 기록 조회에서 읽는 최대 기록 수.
 RECORD_SCAN_LIMIT = 500
-VERDICT = re.compile(r"^\s*VERDICT:\s*(approved|changes-requested)\s*$", re.I | re.M)
+VERDICT = re.compile(r"^\s*VERDICT:\s*(approved|changes-requested)\s*$", re.I)
 # 리뷰어로 실행된 Claude/Codex 세션의 hook은 기록하지 않는다(.claude/hooks/session_journal.sh).
 REVIEW_RUN_ENV = "AI_ENV_REVIEW_RUN"
 
@@ -60,7 +60,7 @@ def push_range(project: Path, base: str | None = None, head: str = "HEAD") -> tu
 
 def range_commits(project: Path, base_sha: str, head_sha: str) -> list[str]:
     """기준 이후 끝 커밋까지 push될 커밋 해시 목록(최신순)."""
-    output = git_output(project, "rev-list", f"{base_sha}..{head_sha}")
+    output = git_output(project, "rev-list", f"{base_sha}..{head_sha}", strict=True)
     return output.splitlines()
 
 
@@ -246,8 +246,9 @@ def run_reviewer(reviewer: Agent, project: Path, prompt: str, timeout: int) -> s
 
 def parse_verdict(text: str) -> Status:
     """마지막 VERDICT 줄을 기록 상태로 바꾼다. 없으면 반영 검토가 필요하도록 changes-requested."""
-    matches = VERDICT.findall(text)
-    return "approved" if matches and matches[-1].lower() == "approved" else "changes-requested"
+    lines = text.rstrip().splitlines()
+    match = VERDICT.fullmatch(lines[-1]) if lines else None
+    return "approved" if match and match[1].lower() == "approved" else "changes-requested"
 
 
 def request_review(
@@ -282,7 +283,7 @@ def request_review(
             이때도 blocked 기록은 남기며 승인으로 사용하지 않는다.
     """
     project = resolve_project(project)
-    if git_output(project, "status", "--porcelain"):
+    if git_output(project, "status", "--porcelain", strict=True):
         raise ValueError(
             "커밋하지 않은 변경이 있다. 리뷰 대상과 push 대상을 맞추도록 먼저 커밋한다."
         )
@@ -304,15 +305,15 @@ def request_review(
     try:
         text = runner(reviewer, project, prompt, timeout)
         if git_output(project, "rev-parse", "HEAD") != head_sha or git_output(
-            project, "status", "--porcelain"
+            project, "status", "--porcelain", strict=True
         ):
             raise RuntimeError(
                 "리뷰 중 HEAD 또는 작업 파일이 변경됐다. 현재 변경을 확정한 뒤 다시 리뷰한다."
             )
         status: Status = parse_verdict(text)
         summary = f"{header}- 판정: {status}\n\n## 리뷰 결과\n\n{text}\n"
-    except RuntimeError as failure:
-        error = failure
+    except (RuntimeError, ValueError) as failure:
+        error = RuntimeError(str(failure))
         status = "blocked"
         summary = (
             f"{header}- 판정: blocked (리뷰어 실행 실패 또는 대상 변경)\n\n## 오류\n\n{failure}\n"
@@ -330,6 +331,7 @@ def request_review(
             summary=summary,
         ),
         root,
+        verified_head=head_sha,
     )
     if error:
         raise RuntimeError(f"{error} (기록: {saved['path']})") from error

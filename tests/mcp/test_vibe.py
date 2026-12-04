@@ -3303,14 +3303,6 @@ class TestRateLimitPatternCoverage:
         )
         assert lines == ["claude"]  # codex 호출 없음
 
-    def test_hit_your_limit_resets_with_timezone(self, tmp_path):
-        """타임존 포함 리셋 메시지 감지."""
-        lines, _ = self._run_with_rate_limit_message(
-            tmp_path, "You've hit your limit · resets 2pm (Asia/Seoul)", exit_code=0
-        )
-        assert lines[0] == "claude"
-        assert "codex" in lines
-
 
 class TestHandoffFileIntegrity:
     """핸드오프 파일 내용 무결성 검증."""

@@ -421,15 +421,21 @@ def _cde_ranking_base_ref_for_sync(repo: Path) -> str | None:
 
 
 def _remove_git_worktree(repo: Path, worktree: Path) -> None:
-    """Remove a git worktree path if registered, then delete leftovers."""
-    subprocess.run(
-        ["git", "worktree", "remove", "--force", str(worktree)],
-        cwd=repo,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
-    shutil.rmtree(worktree, ignore_errors=True)
+    """Remove the managed detached checkout only when it has no local state."""
+    if not worktree.exists() and not worktree.is_symlink():
+        return
+    try:
+        if (
+            worktree.is_symlink()
+            or not (worktree / ".git").is_file()
+            or _git_stdout(worktree, ["rev-parse", "--abbrev-ref", "HEAD"]) != "HEAD"
+            or _git_stdout(worktree, ["status", "--porcelain", "--ignored"])
+        ):
+            raise RuntimeError(f"Ranking sync worktree contains local state: {worktree}")
+        # Git verifies this checkout belongs to repo and refuses locked or dirty worktrees.
+        _git_stdout(repo, ["worktree", "remove", str(worktree)])
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"Cannot safely remove ranking sync worktree: {worktree}") from error
 
 
 def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path:
@@ -464,6 +470,7 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
     worktree.parent.mkdir(parents=True, exist_ok=True)
     _remove_git_worktree(repo, worktree)
 
+    created = False
     try:
         subprocess.run(
             ["git", "worktree", "add", "--detach", str(worktree), "HEAD"],
@@ -472,6 +479,7 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
             text=True,
             check=True,
         )
+        created = True
         subprocess.run(
             ["git", "rebase", base_commit],
             cwd=worktree,
@@ -480,14 +488,15 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
             check=True,
         )
     except subprocess.CalledProcessError as e:
-        subprocess.run(
-            ["git", "rebase", "--abort"],
-            cwd=worktree,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        )
-        _remove_git_worktree(repo, worktree)
+        if created:
+            subprocess.run(
+                ["git", "rebase", "--abort"],
+                cwd=worktree,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            _remove_git_worktree(repo, worktree)
         detail = (e.stderr or e.stdout or str(e)).strip()
         raise RuntimeError(
             f"failed to prepare {CDE_RANKING_SKILLS} rebased on {CDE_RANKING_BASE_BRANCH}: {detail}"
@@ -601,7 +610,9 @@ def _collect_skill_sources(
 
     # 3) 옵션 지정 시 team 스킬 추가 스캔 (cde-*skills 심링크)
     for item in sorted(project_root.iterdir()):
-        if not _is_team_skill_link(item, skills_include, skills_exclude):
+        if item.name in ALWAYS_TEAM_SKILLS or not _is_team_skill_link(
+            item, skills_include, skills_exclude
+        ):
             continue
         _scan_team_link(item)
 
