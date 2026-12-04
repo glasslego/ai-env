@@ -15,19 +15,11 @@ description: 현재 브랜치의 변경사항으로 GitHub PR 을 생성한다. 
 
 ## 동작
 
-1. 현재 브랜치 ≠ default 인지 확인 (default 브랜치면 거부)
-2. upstream 미설정이면 `git push -u origin HEAD`
-3. base 브랜치 결정: `develop` → `main` → default branch
-4. 제목 도출 (우선순위):
-   - `--title` 인자
-   - 브랜치 prefix 가 `feat/CDE-XXXX-...` 면 첫 커밋 메시지 + `[CDE-XXXX]` 자동 prefix
-   - 첫 커밋 메시지 첫 줄 (70자 이내)
-5. 본문 도출:
-   - `--body` 인자가 있으면 그대로
-   - 없으면 `git log <base>..HEAD` 기반으로 `## Summary` + `## Test plan` 자동 작성
-   - Spec/Task 메타가 있으면 별도 섹션 추가
-6. `gh pr create --base $BASE --title ... --body ...` 실행
-7. 결과 URL stdout 으로 반환
+1. CDE Jira·NOJIRA 작업 PR은 이 스크립트로 생성한다. 예약 정기 머지 PR 제목은 공용 문서 규칙을 따른다.
+2. base는 지정값을 우선하고, 생략하면 `develop` 또는 기본 브랜치를 사용한다.
+3. `--title` 또는 첫 커밋 제목에서 요약을 구해 `[CDETEAM-1234] 작업 제목`으로 맞춘다. 제목 이슈 키가 브랜치와 다르면 생성 전에 중단한다.
+4. `--body-file`·`--body`를 사용하거나 커밋에서 본문을 만든다.
+5. 미리보기와 본문 검증 후 필요 시 push하고 PR을 생성한다. 생성 후 저장된 제목과 base를 확인한다.
 
 ## 실행
 

@@ -7,6 +7,7 @@ DRY_RUN=0
 DRAFT=0
 BASE=""
 TITLE=""
+EXPLICIT_TITLE=0
 BODY=""
 BODY_FILE=""
 
@@ -15,7 +16,7 @@ while [[ $# -gt 0 ]]; do
         --dry-run) DRY_RUN=1; shift;;
         --draft) DRAFT=1; shift;;
         --base) BASE="$2"; shift 2;;
-        --title) TITLE="$2"; shift 2;;
+        --title) TITLE="$2"; EXPLICIT_TITLE=1; shift 2;;
         --body) BODY="$2"; shift 2;;
         --body-file) BODY_FILE="$2"; shift 2;;
         -h|--help) sed -n '2,30p' "$0"; exit 0;;
@@ -48,25 +49,37 @@ if [[ "$CUR" == "$BASE" || "$CUR" == "$DEFAULT" ]]; then
     exit 2
 fi
 
-# upstream 보장 (이미 push 되어 있으면 skip)
-if ! git rev-parse --abbrev-ref "$CUR@{upstream}" >/dev/null 2>&1; then
-    [[ $DRY_RUN -eq 0 ]] && git push -u origin "$CUR"
-fi
-
-# 제목 자동 도출
+# 제목 도출 및 Jira 브랜치 제목 정규화
 if [[ -z "$TITLE" ]]; then
-    FIRST_COMMIT="$(git log "$BASE..HEAD" --reverse --format='%s' 2>/dev/null | head -1)"
-    if [[ -z "$FIRST_COMMIT" ]]; then
+    COMMITS="$(git log "$BASE..HEAD" --reverse --format='%s')"
+    TITLE="${COMMITS%%$'\n'*}"
+    if [[ -z "$TITLE" ]]; then
         echo "no commits between $BASE..$CUR" >&2; exit 2
     fi
-    TICKET="$(echo "$CUR" | grep -oE 'CDE-[0-9]+' | head -1 || true)"
-    if [[ -n "$TICKET" && "$FIRST_COMMIT" != *"$TICKET"* ]]; then
-        TITLE="[$TICKET] $FIRST_COMMIT"
-    else
-        TITLE="$FIRST_COMMIT"
+fi
+
+TICKET_PATTERN='CDETEAM-NOJIRA-[0-9]{10,12}|CDETEAM-[0-9]+|CDE-[0-9]+'
+BRANCH_TICKET="(^|/)($TICKET_PATTERN)($|[-/])"
+TITLE_TICKET="^\[?($TICKET_PATTERN)(\][[:space:]]*|_[[:space:]]*|[[:space:]]+|$)(.*)$"
+if [[ "$CUR" =~ $BRANCH_TICKET ]]; then
+    TICKET="${BASH_REMATCH[2]}"
+    if [[ "$TITLE" =~ $TITLE_TICKET ]]; then
+        if [[ "${BASH_REMATCH[1]}" != "$TICKET" ]]; then
+            echo "PR 제목의 이슈 키(${BASH_REMATCH[1]})가 브랜치($TICKET)와 다릅니다." >&2
+            exit 2
+        fi
+        TITLE="${BASH_REMATCH[3]}"
     fi
-    # 70자 cut
-    TITLE="$(echo "$TITLE" | cut -c1-70)"
+    TITLE="${TITLE#"${TITLE%%[![:space:]]*}"}"
+    if [[ -z "$TITLE" ]]; then
+        echo "PR 제목의 작업 요약이 비어 있습니다." >&2
+        exit 2
+    fi
+    TITLE="[$TICKET] $TITLE"
+fi
+
+if [[ $EXPLICIT_TITLE -eq 0 ]]; then
+    TITLE="$(printf '%s' "$TITLE" | cut -c1-70)"
 fi
 
 # 본문 결정
@@ -105,6 +118,10 @@ echo "----------"
 if [[ $DRY_RUN -eq 1 ]]; then
     echo "(dry-run) — not creating PR."
     exit 0
+fi
+
+if ! git rev-parse --abbrev-ref "$CUR@{upstream}" >/dev/null 2>&1; then
+    git push -u origin "$CUR"
 fi
 
 CMD=(gh pr create --base "$BASE" --title "$TITLE" --body "$BODY")
