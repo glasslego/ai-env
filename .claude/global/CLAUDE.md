@@ -28,6 +28,7 @@
 
 - Jira·Epic·Agit·위키·리뷰 결과·PR·커밋 작성 전 `wiki-jira-writing-style.md`를 읽는다. 개인 표현·분량 규칙을 우선하되 팀 API·필수 필드·검증·권한은 유지한다. Epic은 `epic-curator`를 사용한다.
 - CDE Task PR은 `github-pr` 스킬의 생성 스크립트를 사용한다. 제목은 `[이슈 키] 작업 제목`(닫는 괄호 뒤 공백 한 칸)이며, 생성 후 저장된 제목을 확인한다. 정기 머지 제목은 문서 작성 가이드를 따른다.
+- AI가 작성하는 커밋과 squash 머지 커밋은 `Co-Authored-By: <에이전트명> <실제 모델명>`을 마지막 줄에 한 번 기록한다. 모델의 버전·변형까지 쓰고 별도 서명 문구는 붙이지 않는다. 상세는 `commit-message.md`를 따른다.
 - cde-docs에서 새 개인 문서는 랭킹이면 `docs/ranking/`, 일반 AI·에이전트면 `docs/megan-agent/`, 그 외는 `docs/megan_misc/`에 작성한다. 대상 경로와 게시는 `wiki-jira-writing-style.md`를 따른다.
 - Confluence는 로컬 Markdown 작성·검토 → cde-skills 변환 → 요청 범위 게시 → 저장 결과 재조회. 긴 Storage HTML을 직접 쓰지 않는다.
 - Jira는 cde-skills `development/jira`, Wiki는 `productivity/wiki`. 인증 정본은 ai-env `.env`, 배포는 `ai-env sync-env`(팀 저장소·`~/.cde-skills.env`). 공통 loader 실행 전 빈 `os.getenv`로 누락을 단정하지 않는다. 문제 시 `ai-env doctor`로 key·배포 차이를 확인하고 값은 출력하지 않는다. Cloud의 빈 `WIKI_TOKEN`·`WIKI_EMAIL`은 Jira fallback일 수 있다.

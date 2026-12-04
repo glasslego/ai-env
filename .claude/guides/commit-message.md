@@ -46,7 +46,7 @@ Co-Authored-By: Claude Sonnet 4.6
 - 이미지 빌드 후 Airflow 3 검증 DAG 트리거
 - 검증: workflow YAML 파싱 통과
 
-Co-Authored-By: Codex gpt-5.6-sol
+Co-Authored-By: Codex GPT-6.2-sol
 ```
 
 ## 규칙
@@ -58,6 +58,6 @@ Co-Authored-By: Codex gpt-5.6-sol
   - Jira 티켓의 `☑️ 관련 링크 > 요청 아지트` (또는 description 상단 `출처`)에서 URL을 가져온다.
   - 본문에 `- 요청: <agit url>` 한 줄로 넣는다. 여러 건이면 각각 나열한다.
 - 본문(`-` 목록)과 `Co-Authored-By:` 트레일러 사이에는 **빈 줄을 한 줄** 둔다. (본문에 바로 붙이지 않는다.)
-- AI 작성 시 실제 사용한 에이전트와 모델명을 `Co-Authored-By: {에이전트명} {실제 모델명}`으로 명시한다. 모델명을 추정해서 쓰지 않는다.
+- AI가 작성한 일반 커밋과 squash 머지 커밋의 마지막 줄에 `Co-Authored-By: {에이전트명} {실제 모델명}`을 한 번 쓴다. 세션에서 확인한 모델의 버전·변형까지 기록한다. 예시나 기본 설정값으로 실제 모델을 추정하지 않으며 별도 서명 문구는 붙이지 않는다.
   - Claude 예: `Co-Authored-By: Claude Sonnet 4.6`
-  - Codex 예: `Co-Authored-By: Codex gpt-5.6-sol` (`{model 버전}`은 실제 사용 모델로)
+  - Codex 예: `Co-Authored-By: Codex GPT-6.2-sol` (`{model 버전}`은 실제 사용 모델로)
