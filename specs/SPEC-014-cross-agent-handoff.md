@@ -101,3 +101,9 @@ tail -1 ~/.claude/handoffs/index.jsonl       # 한 줄 JSON
 - 로컬 main 커밋과 fast-forward pull 이후 관리 자산의 Git 트리를 대조한다. 지침, 선호, 개인 자산을 각각 마지막 성공 상태와 비교한다.
 - 미커밋 원본은 배포하지 않고 다음 실행에서 다시 검사한다. 기존 팀 링크와 프로필 설정을 보존하고, 환경변수·MCP·모델·인증·권한·훅 이벤트 등록은 기존 배포 경로로 처리한다.
 - 검증: 초기 배포, 재실행 무변경, 단일 범위 변경, 미커밋 보류와 실패 재시도, 실제 Git post-commit·fast-forward 훅 호출.
+
+## TASK-final-approval — 작업 단위 인계와 최종 승인
+
+구현부터 검증까지 위임된 개발 작업은 기존 작업 기록과 상대 모델의 읽기 전용 리뷰를 사용한다. 담당 작업의 로컬 변경과 검증을 진행하고, 마지막에 승인할 대상과 정확한 HEAD를 보고한다. 중단·재개는 체크아웃, 브랜치, HEAD, Task, 관련 기록을 대조한다.
+
+상대 도구에 남길 메시지는 `session record --kind handoff --to <agent> --task <id>`로 저장한다. 수신자는 `session list --to <agent> --task <id>`로 같은 저장소의 해당 Task 메타데이터만 조회한다. 필요한 본문만 `session show`로 읽는다. 열린 세션에 자동으로 새 턴을 주입하는 기능은 포함하지 않는다.

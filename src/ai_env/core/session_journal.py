@@ -31,7 +31,7 @@ from .session_storage import (
 )
 
 Agent = Literal["codex", "claude"]
-Kind = Literal["work", "review", "fix", "checkpoint", "summary"]
+Kind = Literal["work", "review", "fix", "checkpoint", "summary", "handoff"]
 Status = Literal["recorded", "stopped", "needs-review", "changes-requested", "approved", "blocked"]
 MAX_TEXT_CHARACTERS = 24000
 RECORD_KEYS = frozenset({"id", "cwd", "created"})
@@ -50,6 +50,7 @@ class JournalEntry(BaseModel):
     cwd: str
     agent: Agent
     kind: Kind = "work"
+    recipient: Agent | None = None
     scope: Scope = "unclassified"
     title: str = ""
     task: str = ""
@@ -99,6 +100,7 @@ def list_entries(
     kind: str | None = None,
     task: str | None = None,
     limit: int = 20,
+    recipient: str | None = None,
 ) -> list[dict[str, object]]:
     """같은 프로젝트의 기록만 필터링해 최신순으로 반환한다.
 
@@ -112,6 +114,7 @@ def list_entries(
         kind: work/review/fix 필터.
         task: 정확한 task 식별자 필터.
         limit: 최대 반환 개수.
+        recipient: 인계 메시지 수신 도구.
 
     Returns:
         기록의 메타데이터와 실제 Markdown 경로.
@@ -131,7 +134,12 @@ def list_entries(
             raise ValueError("Journal project metadata mismatch")
         if all(
             value is None or data.get(key) == value
-            for key, value in (("agent", agent), ("kind", kind), ("task", task))
+            for key, value in (
+                ("agent", agent),
+                ("kind", kind),
+                ("task", task),
+                ("recipient", recipient),
+            )
         ):
             records.append(data)
     return sorted(records, key=lambda row: str(row["created"]), reverse=True)[:limit]
@@ -202,7 +210,14 @@ def save_entry(
     """
     project = resolve_project(Path(entry.cwd))
     directory = project_directory(project, root)
-    data = entry.model_dump()
+    data = entry.model_dump(exclude_none=True)
+    if entry.kind == "handoff":
+        if not entry.recipient or entry.recipient == entry.agent or not entry.task.strip():
+            raise ValueError("handoff requires a task and the other agent as recipient")
+        if not entry.summary.strip() or len(entry.summary) > 2000:
+            raise ValueError("handoff body must contain 1–2000 characters")
+    elif entry.recipient:
+        raise ValueError("recipient requires kind handoff")
     data["cwd"] = str(project)
     data["repo"] = repository_identity(project)
     data["scope"] = entry.scope if entry.scope != "unclassified" else project_scope(project)

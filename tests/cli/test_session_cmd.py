@@ -188,3 +188,38 @@ def test_session_start_lists_pending_reviews_before_recent_reports(tmp_path: Pat
     assert "최근 완료 작업" in recent
     # checkpoint는 대화 흔적이라 시작 안내에 넣지 않는다.
     assert "checkpoint" not in context
+
+
+def test_handoff_is_visible_only_for_matching_recipient_and_task(tmp_path: Path) -> None:
+    """교차 도구 인계는 같은 프로젝트·수신자·작업에서 조회한다."""
+    runner = CliRunner(env={"AI_ENV_SESSION_LOG_DIR": str(tmp_path / "logs")})
+    body = tmp_path / "handoff.md"
+    body.write_text("검증 후 남은 작업 한 가지", encoding="utf-8")
+    base = ["session", "--project", str(tmp_path)]
+    result = runner.invoke(
+        main,
+        [
+            *base,
+            "record",
+            "--agent",
+            "codex",
+            "--kind",
+            "handoff",
+            "--to",
+            "claude",
+            "--task",
+            "T-1",
+            "--body-file",
+            str(body),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    saved = json.loads(result.output)["path"]
+    for agent, task, expected in (
+        ("claude", "T-1", [saved]),
+        ("codex", "T-1", []),
+        ("claude", "T-2", []),
+    ):
+        inbox = runner.invoke(main, [*base, "list", "--to", agent, "--task", task])
+        assert inbox.exit_code == 0, inbox.output
+        assert [row["path"] for row in json.loads(inbox.output)["records"]] == expected

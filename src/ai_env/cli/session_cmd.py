@@ -52,7 +52,8 @@ def session(ctx: click.Context, project: Path, root: Path | None) -> None:
 
 @session.command("record")
 @click.option("--agent", type=click.Choice(["codex", "claude"]), required=True)
-@click.option("--kind", type=click.Choice(["work", "review", "fix"]), default="work")
+@click.option("--kind", type=click.Choice(["work", "review", "fix", "handoff"]), default="work")
+@click.option("--to", "recipient", type=click.Choice(["codex", "claude"]))
 @click.option(
     "--scope", type=click.Choice(["kakao", "personal", "unclassified"]), default="unclassified"
 )
@@ -75,6 +76,7 @@ def record(
     context: tuple[Path, Path | None],
     agent: str,
     kind: str,
+    recipient: str | None,
     scope: str,
     title: str,
     task: str,
@@ -92,6 +94,7 @@ def record(
             cwd=str(project),
             agent=cast(Agent, agent),
             kind=cast(Kind, kind),
+            recipient=cast(Agent | None, recipient),
             scope=cast(Scope, scope),
             title=title,
             task=task,
@@ -106,7 +109,10 @@ def record(
 
 @session.command("list")
 @click.option("--agent", type=click.Choice(["codex", "claude"]))
-@click.option("--kind", type=click.Choice(["work", "review", "fix", "checkpoint", "summary"]))
+@click.option(
+    "--kind", type=click.Choice(["work", "review", "fix", "checkpoint", "summary", "handoff"])
+)
+@click.option("--to", "recipient", type=click.Choice(["codex", "claude"]))
 @click.option("--task", default=None)
 @click.option("--limit", type=click.IntRange(1, 100), default=20)
 @click.pass_obj
@@ -116,14 +122,25 @@ def list_records(
     kind: str | None,
     task: str | None,
     limit: int,
+    recipient: str | None,
 ) -> None:
     """프로젝트별 최근 기록과 읽을 Markdown 경로를 JSON 반환."""
     project, root = context
     with _as_click_error():
+        if recipient:
+            if not task or not task.strip() or kind not in (None, "handoff"):
+                raise ValueError("--to requires --task and only lists handoff records")
+            kind = "handoff"
         console.print_json(
             data={
                 "records": list_entries(
-                    project, root, agent=agent, kind=kind, task=task, limit=limit
+                    project,
+                    root,
+                    agent=agent,
+                    kind=kind,
+                    task=task,
+                    limit=limit,
+                    recipient=recipient,
                 )
             }
         )
