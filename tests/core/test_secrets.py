@@ -90,3 +90,19 @@ class TestExportToShell:
         result = sm.export_to_shell()
         # 작은따옴표로 감싸고, 내부 작은따옴표만 이스케이핑
         assert "export COMPLEX='pa$$w0rd'\\''with\"special chars'" in result
+
+
+def test_export_to_shell_skips_private_trino_credentials(tmp_path):
+    """비공개 Trino 계정은 공용 셸 export에 나오지 않고 조회로는 읽힌다."""
+
+    env = tmp_path / ".env"
+    env.write_text(
+        "RABBIT_TRINO_PRIVATE_USER=private-user\n"
+        "RABBIT_TRINO_PRIVATE_PASSWORD=private-pass\n"
+        "PUBLIC_KEY=visible\n"
+    )
+    sm = SecretsManager(str(env))
+    script = sm.export_to_shell()
+    assert "RABBIT_TRINO_PRIVATE" not in script
+    assert "export PUBLIC_KEY=visible" in script
+    assert sm.get("RABBIT_TRINO_PRIVATE_USER") == "private-user"

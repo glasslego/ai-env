@@ -187,11 +187,16 @@ def check_sync_drift(report: DoctorReport) -> None:
     # 지연 임포트: core.__init__ → doctor → mcp.generator → core 순환 방지
     from ..mcp import MCPConfigGenerator
 
-    generator = MCPConfigGenerator(sm)
-    settings = generator.settings
-
-    # codex_global/codex_local은 동일한 config.toml을 공유하므로 한 번만 생성
-    codex_content = generator.generate_codex()
+    try:
+        generator = MCPConfigGenerator(sm)
+        settings = generator.settings
+        # codex_global/codex_local은 동일한 config.toml을 공유하므로 한 번만 생성
+        codex_content = generator.generate_codex()
+    except (OSError, ValueError) as error:  # 손상된 정본 JSON(JSONDecodeError 포함)·설정 파일
+        report.checks.append(
+            CheckResult("mcp_config_generation", "fail", f"설정 생성 실패: {error}", "sync")
+        )
+        return
 
     # (타겟 이름, 생성 함수, 출력 경로) 튜플 리스트 (Claude+Codex 전용)
     mcp_targets: list[tuple[str, Any, str]] = [

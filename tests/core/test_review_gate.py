@@ -197,3 +197,27 @@ def test_cross_review_of_partial_range_does_not_count(repo: Path, tmp_path: Path
     assert any("push 범위 일부만 검토한 리뷰만 있음" in problem for problem in problems)
     record(repo, root, "codex", "review", "approved")  # 전체 범위 리뷰가 생기면 통과
     assert check_push(repo, root) == []
+
+
+def test_partial_approval_cannot_clear_blocked_full_review(repo: Path, tmp_path: Path) -> None:
+    root = tmp_path / "logs"
+    head = git(repo, "rev-parse", "HEAD")
+    base = git(repo, "rev-parse", "origin/main")
+    record(repo, root, "codex", "review", "approved")
+    commit(repo, "late.py")
+    new_head = git(repo, "rev-parse", "HEAD")
+    record(repo, root, "claude", "review", "approved")
+    for status, start in (("blocked", base), ("approved", head)):
+        save_entry(
+            JournalEntry(
+                cwd=str(repo),
+                agent="codex",
+                kind="review",
+                status=status,  # type: ignore[arg-type]
+                summary=f"- 범위: `{start[:12]}..{new_head[:12]}` (n commits)\n",
+                title=f"codex-{status}",
+            ),
+            root,
+        )
+    problems = check_push(repo, root)
+    assert any("codex의 최신 리뷰" in problem for problem in problems)

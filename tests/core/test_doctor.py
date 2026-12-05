@@ -244,3 +244,21 @@ class TestCheckTools:
         statuses = {c.name: c.status for c in report.checks}
         assert statuses["claude"] == "pass"
         assert statuses["codex"] == "warn"
+
+
+def test_sync_drift_reports_generation_failure_without_crashing() -> None:
+    """손상된 선호 정본 등으로 설정 생성이 실패해도 doctor는 결과를 남기고 계속한다."""
+    import json as _json
+
+    class BrokenGenerator(MCPConfigGenerator):
+        def __init__(self, _sm: object) -> None:
+            self.settings = type("Settings", (), {"outputs": None})()
+
+        def generate_codex(self) -> str:
+            raise _json.JSONDecodeError("bad", "{", 0)
+
+    report = DoctorReport()
+    with patch("ai_env.mcp.MCPConfigGenerator", BrokenGenerator):
+        check_sync_drift(report)
+    (result,) = (c for c in report.checks if c.name == "mcp_config_generation")
+    assert result.status == "fail"

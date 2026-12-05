@@ -98,7 +98,13 @@ def check_push(
             problems.append(f"{agent} 리뷰 기록이 push 범위에 없음{note}")
             continue
         latest = max(
-            (row for row in records if row["kind"] == "review" and row.get("agent") == agent),
+            (
+                row
+                for row in records
+                if row["kind"] == "review"
+                and row.get("agent") == agent
+                and _covers_range(project, row, base_sha)
+            ),
             key=lambda row: str(row.get("created", "")),
         )
         if latest.get("report_status") not in COUNTED_REVIEW_STATUSES:

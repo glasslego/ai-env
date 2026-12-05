@@ -75,6 +75,12 @@ class SecretsManager:
                 result[key] = "(empty)"
         return result
 
+    # 요청받은 프로세스에만 전달하는 자격증명. 공용 셸 export 파일에 쓰지 않는다
+    # (.claude/guides/private-trino.md). 값은 .env에서 직접 읽는다.
+    SHELL_EXPORT_EXCLUDED_KEYS = frozenset(
+        {"RABBIT_TRINO_PRIVATE_USER", "RABBIT_TRINO_PRIVATE_PASSWORD"}
+    )
+
     def export_to_shell(self) -> str:
         """셸 export 스크립트 생성
 
@@ -96,6 +102,8 @@ class SecretsManager:
             "",
         ]
         for key, value in self._cache.items():
+            if key in self.SHELL_EXPORT_EXCLUDED_KEYS:
+                continue
             # 명시적 빈 값은 현재 셸의 옛 Wiki 인증도 비워 Jira fallback을 적용한다.
             if key in {"WIKI_TOKEN", "WIKI_EMAIL"} and value == "":
                 lines.append(f"export {key}=''")
