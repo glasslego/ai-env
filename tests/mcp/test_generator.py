@@ -169,7 +169,7 @@ class TestGenerateCodexConfig:
         assert "trust_level" not in result
         assert "[permissions]" not in result
         # 필수 필드 존재
-        assert 'model = "gpt-5.5"' in result
+        assert 'model = "gpt-6.2-sol"' in result
         assert "[env]" not in result
         assert "[features]" not in result
         assert "rmcp_client" not in result

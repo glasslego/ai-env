@@ -8,7 +8,7 @@ default_agent: codex
 env_file: ".env"
 
 # Codex 기본 모델 설정
-codex_model: gpt-5.5
+codex_model: gpt-6.2-sol
 codex_model_reasoning_effort: xhigh
 
 # cmux 터미널 연동 (cmux 훅 동기화 on/off)

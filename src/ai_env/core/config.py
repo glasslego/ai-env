@@ -54,7 +54,7 @@ class Settings(BaseModel):
     version: str = "1.0"
     default_agent: str = "codex"
     env_file: str = ".env"
-    codex_model: str = "gpt-5.5"
+    codex_model: str = "gpt-6.2-sol"
     codex_model_reasoning_effort: str = "xhigh"
     cmux_enabled: bool = True
     agent_priority: list[str] = Field(default_factory=lambda: ["claude", "codex"])
