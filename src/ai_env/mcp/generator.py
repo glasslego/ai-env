@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tomllib
 import warnings
 from pathlib import Path
 from typing import Any
@@ -347,6 +348,12 @@ class MCPConfigGenerator:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if name == "codex_global" and isinstance(content, str) and path.exists():
                     content = self.merge_codex_config(path.read_text(), content)
+                    try:
+                        tomllib.loads(content)
+                    except tomllib.TOMLDecodeError as e:
+                        raise ValueError(
+                            f"{name} 병합 결과가 올바른 TOML이 아니라 {path}를 덮어쓰지 않았다: {e}"
+                        ) from e
                 with open(path, "w") as f:
                     if isinstance(content, dict | list):
                         json.dump(content, f, indent=2)

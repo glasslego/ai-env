@@ -1510,3 +1510,46 @@ def test_sync_codex_global_config_copies_exec_policy_rules(tmp_path, mock_secret
 
     assert (target_rules / "style.md").exists()
     assert "kubectl" in (target_rules / "default.rules").read_text()
+
+
+def test_dirty_checkout_at_develop_uses_isolated_worktree(tmp_path: Path) -> None:
+    """develop과 같은 커밋이어도 미커밋 변경이 있으면 원본을 전역 정본으로 쓰지 않는다."""
+    from ai_env.core.sync import _prepare_cde_ranking_skills_for_sync
+
+    repo = tmp_path / "ranking"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _configure_git_user(repo)
+    _write_skill(repo, "base-skill", "# base")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "base")
+    _git(repo, "branch", "-M", "develop")
+    _git(repo, "checkout", "-q", "-b", "work")
+    _write_skill(repo, "base-skill", "# 작업 중")
+    project = tmp_path / "ai-env"
+    project.mkdir()
+
+    prepared = _prepare_cde_ranking_skills_for_sync(project, repo)
+    assert prepared != repo
+
+
+def test_instruction_sync_keeps_codex_exec_policy(tmp_path: Path) -> None:
+    """지침 전용 배포가 rules를 교체해도 Codex 실행 정책 파일은 남는다."""
+    from ai_env.core.sync import sync_agent_instructions
+
+    project_root = tmp_path / "ai-env"
+    (project_root / ".claude" / "global").mkdir(parents=True)
+    (project_root / ".claude" / "global" / "CLAUDE.md").write_text("# Global")
+    (project_root / ".claude" / "rules").mkdir(parents=True)
+    (project_root / ".claude" / "rules" / "style.md").write_text("# style")
+    (project_root / ".codex" / "rules").mkdir(parents=True)
+    (project_root / ".codex" / "rules" / "default.rules").write_text("# policy\n")
+
+    with (
+        patch("ai_env.core.sync.get_project_root", return_value=project_root),
+        patch("pathlib.Path.home", return_value=tmp_path / "home"),
+    ):
+        sync_agent_instructions()
+
+    assert (tmp_path / "home" / ".codex" / "rules" / "default.rules").exists()
+    assert (tmp_path / "home" / ".codex" / "rules" / "style.md").exists()

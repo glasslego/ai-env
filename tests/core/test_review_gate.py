@@ -144,3 +144,13 @@ def test_project_rules_and_pre_push_hook_describe_review_procedure() -> None:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-s"])
+
+
+def test_blocked_review_at_head_does_not_cover_new_commit(repo: Path, tmp_path: Path) -> None:
+    root = tmp_path / "logs"
+    record(repo, root, "claude", "review", "approved")
+    record(repo, root, "codex", "review", "approved")
+    commit(repo, "late.py")
+    record(repo, root, "codex", "review", "blocked")
+    problems = check_push(repo, root)
+    assert any("마지막 리뷰 뒤 커밋" in problem for problem in problems)

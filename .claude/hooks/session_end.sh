@@ -8,6 +8,11 @@
 
 set -euo pipefail
 
+# `ai-env review request`가 띄운 읽기 전용 리뷰어 세션은 요약·인계 파일을 쓰지 않는다.
+if [[ "${AI_ENV_REVIEW_RUN:-}" == "1" ]]; then
+    exit 0
+fi
+
 LOG_DIR="${HOME}/work/ai-agent-log/sessions"
 mkdir -p "$LOG_DIR"
 

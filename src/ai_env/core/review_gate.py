@@ -29,7 +29,7 @@ def check_push(
     통과 조건:
     - push 범위 커밋에 Claude·Codex의 approved/changes-requested review가 각각 1개 이상.
     - changes-requested review마다 그 기록을 parent로 둔 fix 기록이 있음.
-    - push할 끝 커밋에 review 또는 fix 기록이 있음(마지막 리뷰·반영 뒤 추가 커밋 없음).
+    - push할 끝 커밋에 판정 있는 review 또는 blocked가 아닌 fix 기록이 있음(마지막 리뷰·반영 뒤 추가 커밋 없음).
 
     Args:
         project: 저장소 경로.
@@ -66,7 +66,13 @@ def check_push(
         if row["report_status"] == "changes-requested":
             if f"[[{Path(str(row['path'])).stem}]]" not in fixed:
                 problems.append(f"반영(fix) 기록 없는 changes-requested 리뷰: {row['path']}")
-    if not any(row.get("head") == head_sha for row in records):
+    head_evidence = [
+        row
+        for row in records
+        if row.get("head") == head_sha
+        and (row in reviews or (row["kind"] == "fix" and row.get("report_status") != "blocked"))
+    ]
+    if not head_evidence:
         problems.append(
             f"push할 커밋 {head_sha[:12]}에 review/fix 기록이 없음(마지막 리뷰 뒤 커밋)"
         )

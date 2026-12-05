@@ -194,10 +194,13 @@ def reviewer_command(reviewer: Agent, project: Path, output_file: Path) -> list[
         # 사용자 기본 모드가 bypass여도 수정 도구는 명시적으로 막는다.
         "--permission-mode",
         "default",
-        "--allowedTools",
-        "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*)",
+        # 전역 permissions.allow(예: Bash(*))를 상속하지 않도록 쓸 수 있는 도구 자체를 읽기 도구로 한정한다.
+        # 리뷰에 필요한 커밋·diff는 지시문에 들어 있다.
+        "--tools",
+        "Read,Grep,Glob",
+        "--strict-mcp-config",
         "--disallowedTools",
-        "Edit,Write,NotebookEdit",
+        "Bash,Edit,Write,NotebookEdit",
     ]
 
 

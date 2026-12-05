@@ -460,10 +460,12 @@ def _prepare_cde_ranking_skills_for_sync(project_root: Path, repo: Path) -> Path
     base_ref = _cde_ranking_base_ref_for_sync(repo)
     if base_ref is None:
         return repo
-    # 같은 develop 커밋의 detached checkout은 원본을 그대로 사용한다.
+    # 같은 develop 커밋이고 미커밋 변경이 없는 checkout만 원본을 그대로 사용한다.
     # 준비 중 다른 fetch가 ref를 갱신하더라도 검토한 commit을 기준으로 한다.
     base_commit = _git_stdout(repo, ["rev-parse", f"{base_ref}^{{commit}}"])
-    if _git_stdout(repo, ["rev-parse", "HEAD"]) == base_commit:
+    if _git_stdout(repo, ["rev-parse", "HEAD"]) == base_commit and not _git_stdout(
+        repo, ["status", "--porcelain"]
+    ):
         return repo
 
     worktree = project_root / ".claude" / "worktrees" / CDE_RANKING_SYNC_WORKTREE
@@ -905,6 +907,21 @@ def _ensure_symlink(
     return True
 
 
+def _sync_codex_exec_policy(project_root: Path, agent_root: Path, dry_run: bool) -> dict[str, str]:
+    """Codex 실행 정책(``.codex/rules/*.rules``)을 ``<agent_root>/rules``에 복사한다.
+
+    Claude rules 미러가 rules 폴더를 통째로 교체하므로 미러 뒤에 호출해야 한다.
+    """
+    policy_files = sorted((project_root / ".codex" / "rules").glob("*.rules"))
+    if not policy_files:
+        return {}
+    if not dry_run:
+        (agent_root / "rules").mkdir(parents=True, exist_ok=True)
+        for policy_file in policy_files:
+            shutil.copy2(policy_file, agent_root / "rules" / policy_file.name)
+    return {f"codex exec policy ({len(policy_files)} files)": str(agent_root / "rules")}
+
+
 def _codex_hook(command: str, timeout: int | None = None) -> dict[str, str | int]:
     """Codex hooks.json command hook entry."""
     hook: dict[str, str | int] = {"type": "command", "command": command}
@@ -1239,6 +1256,8 @@ def sync_agent_instructions(dry_run: bool = False) -> dict[str, str]:
             desc, _ = _sync_file_or_dir(project_root / ".claude" / asset, root / asset, dry_run)
             if desc:
                 results[f"{folder}/{asset}"] = str(root / asset)
+        if folder == ".codex":
+            results.update(_sync_codex_exec_policy(project_root, root, dry_run))
         for asset in (filename, "rules", "guides"):
             personal = Path.home() / f"{folder}-personal" / asset
             _ensure_symlink(root / asset, personal, dry_run=dry_run)
@@ -1291,14 +1310,7 @@ def sync_codex_global_config(
     desc, _ = _sync_file_or_dir(rules_source, agent_root / "rules", dry_run)
     if desc:
         results[desc] = str(agent_root / "rules")
-    # Codex 실행 정책(*.rules)은 Claude rules 미러 뒤에 복사해 덮어쓰이지 않게 한다.
-    policy_files = sorted((project_root / ".codex" / "rules").glob("*.rules"))
-    if policy_files:
-        if not dry_run:
-            (agent_root / "rules").mkdir(parents=True, exist_ok=True)
-            for policy_file in policy_files:
-                shutil.copy2(policy_file, agent_root / "rules" / policy_file.name)
-        results[f"codex exec policy ({len(policy_files)} files)"] = str(agent_root / "rules")
+    results.update(_sync_codex_exec_policy(project_root, agent_root, dry_run))
     # 필요할 때만 읽는 지침. 글로벌 지침의 안내에 따라 해당 작업에서 읽는다.
     desc, _ = _sync_file_or_dir(project_root / ".claude" / "guides", agent_root / "guides", dry_run)
     if desc:

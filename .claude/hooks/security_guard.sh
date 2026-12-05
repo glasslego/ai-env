@@ -6,10 +6,15 @@
 INPUT=$(cat)
 TOOL_NAME=$(echo "$INPUT" | jq -r '.tool_name // empty')
 
-# Bash tool만 검사
-[[ "$TOOL_NAME" != "Bash" ]] && exit 0
+# 셸 도구만 검사한다. Claude는 Bash, Codex는 hooks.json 매처의 셸 도구 이름을 쓴다.
+case "$TOOL_NAME" in
+  Bash|shell|shell_command|exec_command|unified_exec|local_shell|user_shell) ;;
+  *) exit 0 ;;
+esac
 
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+# command는 문자열 또는 argv 배열, Codex exec_command는 cmd 필드로 올 수 있다.
+COMMAND=$(echo "$INPUT" | jq -r '(.tool_input.command // .tool_input.cmd // empty)
+  | if type == "array" then join(" ") else . end')
 [[ -z "$COMMAND" ]] && exit 0
 
 # 위험 패턴 목록

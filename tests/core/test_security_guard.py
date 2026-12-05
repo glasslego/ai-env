@@ -11,8 +11,8 @@ import pytest
 _HOOK = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "security_guard.sh"
 
 
-def _run(command: str) -> int:
-    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+def _run(command: str, payload_obj: dict | None = None) -> int:
+    payload = json.dumps(payload_obj or {"tool_name": "Bash", "tool_input": {"command": command}})
     return subprocess.run(
         ["bash", str(_HOOK)], input=payload, capture_output=True, text=True, check=False
     ).returncode
@@ -76,3 +76,20 @@ def test_blocks_recursive_rm_and_protected_branch_deletion(command: str) -> None
 )
 def test_allows_ordinary_paths_and_branches(command: str) -> None:
     assert _run(command) == 0
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tool_name": "exec_command", "tool_input": {"cmd": "git branch -D develop"}},
+        {"tool_name": "shell", "tool_input": {"command": ["git", "branch", "-D", "master"]}},
+        {"tool_name": "unified_exec", "tool_input": {"command": "rm -r build"}},
+    ],
+)
+def test_blocks_codex_shell_event_formats(payload: dict) -> None:
+    assert _run("", payload) == 2
+
+
+def test_ignores_non_shell_tools() -> None:
+    payload = {"tool_name": "Read", "tool_input": {"command": "git branch -D develop"}}
+    assert _run("", payload) == 0

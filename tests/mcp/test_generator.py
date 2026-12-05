@@ -256,6 +256,20 @@ class TestSaveAllTargets:
             "shell_exports",
         }
 
+    def test_invalid_codex_merge_does_not_overwrite_existing(self, tmp_path):
+        """병합 결과가 올바른 TOML이 아니면 기존 Codex 설정을 그대로 둔다."""
+        gen = self._make_generator()
+        target = tmp_path / "config.toml"
+        target.write_text('model = "keep"\n')
+        with patch.object(MCPConfigGenerator, "merge_codex_config", return_value="model = [\n"):
+            try:
+                gen._save_config("codex_global", str(target), 'model = "new"\n', dry_run=False)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("invalid TOML merge must raise")
+        assert target.read_text() == 'model = "keep"\n'
+
 
 class TestDestructiveDenyRules:
     """파괴적 삭제 명령 deny 규칙 회귀 가드.
