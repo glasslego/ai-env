@@ -3,6 +3,7 @@
 import tomllib
 from unittest.mock import MagicMock, patch
 
+import pytest
 from ai_env.core.config import MCPServerConfig, Settings
 from ai_env.mcp.generator import MCPConfigGenerator
 
@@ -329,3 +330,25 @@ persistence = "save-all"
     assert data["tui"]["show_tooltips"] is False
     assert data["history"] == {"max_bytes": 12345, "persistence": "save-all"}
     assert tomllib.loads(MCPConfigGenerator.merge_codex_config(merged, patch)) == data
+
+
+def test_validated_codex_merge_rejects_lost_array_tables():
+    """[[skills.config]] 항목이 병합에서 사라지면 저장하지 않는다."""
+    existing = """model = "old"
+
+[[skills.config]]
+name = "a"
+
+[[skills.config]]
+name = "b"
+"""
+    with pytest.raises(ValueError, match="skills"):
+        MCPConfigGenerator.validated_codex_merge(existing, 'model = "new"\n')
+
+
+def test_validated_codex_merge_keeps_managed_updates():
+    existing = 'model = "old"\n\n[projects."~/x"]\ntrust_level = "trusted"\n'
+    merged = MCPConfigGenerator.validated_codex_merge(existing, 'model = "new"\n')
+    data = tomllib.loads(merged)
+    assert data["model"] == "new"
+    assert data["projects"]["~/x"]["trust_level"] == "trusted"

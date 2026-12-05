@@ -154,3 +154,25 @@ def test_blocked_review_at_head_does_not_cover_new_commit(repo: Path, tmp_path: 
     record(repo, root, "codex", "review", "blocked")
     problems = check_push(repo, root)
     assert any("마지막 리뷰 뒤 커밋" in problem for problem in problems)
+
+
+def test_latest_blocked_cross_review_blocks_push(repo: Path, tmp_path: Path) -> None:
+    root = tmp_path / "logs"
+    record(repo, root, "codex", "review", "approved")
+    commit(repo, "late.py")
+    record(repo, root, "claude", "review", "approved")
+    record(repo, root, "codex", "review", "blocked")
+    problems = check_push(repo, root)
+    assert any("codex의 최신 리뷰" in problem for problem in problems)
+
+
+def test_fix_must_link_to_counted_review(repo: Path, tmp_path: Path) -> None:
+    root = tmp_path / "logs"
+    record(repo, root, "claude", "review", "approved")
+    cross = record(repo, root, "codex", "review", "changes-requested")
+    commit(repo, "fix.py")
+    record(repo, root, "claude", "fix", "blocked", parent=cross)
+    record(repo, root, "claude", "fix", "needs-review")
+    problems = check_push(repo, root)
+    assert any("반영(fix) 기록 없는" in problem for problem in problems)
+    assert any("review/fix 기록이 없음" in problem for problem in problems)

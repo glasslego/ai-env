@@ -123,8 +123,7 @@ def sync_agent_preferences(dry_run: bool = False) -> list[Path]:
             new = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         else:
             tomllib.loads(old)
-            new = MCPConfigGenerator.merge_codex_config(old, codex)
-            tomllib.loads(new)
+            new = MCPConfigGenerator.validated_codex_merge(old, codex)
         plans[target] = old, new
     changed = {target: (old, new) for target, (old, new) in plans.items() if old != new}
     if not dry_run:

@@ -907,19 +907,29 @@ def _ensure_symlink(
     return True
 
 
-def _sync_codex_exec_policy(project_root: Path, agent_root: Path, dry_run: bool) -> dict[str, str]:
-    """Codex 실행 정책(``.codex/rules/*.rules``)을 ``<agent_root>/rules``에 복사한다.
+def _sync_codex_rules(project_root: Path, agent_root: Path, dry_run: bool) -> dict[str, str]:
+    """Claude rules를 ``<agent_root>/rules``에 미러하고 Codex 실행 정책을 배포한다.
 
-    Claude rules 미러가 rules 폴더를 통째로 교체하므로 미러 뒤에 호출해야 한다.
+    미러는 rules 폴더를 통째로 교체하므로, 사용자가 둔 ``*.rules``는 미러 전에 보관했다가 되돌린다.
+    ai-env 관리 정책(``.codex/rules/*.rules``)은 그 뒤에 덮어쓴다.
     """
+    target = agent_root / "rules"
+    kept = {p.name: p.read_bytes() for p in target.glob("*.rules")} if target.is_dir() else {}
+    results: dict[str, str] = {}
+    desc, _ = _sync_file_or_dir(project_root / ".claude" / "rules", target, dry_run)
+    if desc:
+        results[desc] = str(target)
     policy_files = sorted((project_root / ".codex" / "rules").glob("*.rules"))
-    if not policy_files:
-        return {}
     if not dry_run:
-        (agent_root / "rules").mkdir(parents=True, exist_ok=True)
+        if kept or policy_files:
+            target.mkdir(parents=True, exist_ok=True)
+        for name, data in kept.items():
+            (target / name).write_bytes(data)
         for policy_file in policy_files:
-            shutil.copy2(policy_file, agent_root / "rules" / policy_file.name)
-    return {f"codex exec policy ({len(policy_files)} files)": str(agent_root / "rules")}
+            shutil.copy2(policy_file, target / policy_file.name)
+    if policy_files:
+        results[f"codex exec policy ({len(policy_files)} files)"] = str(target)
+    return results
 
 
 def _codex_hook(command: str, timeout: int | None = None) -> dict[str, str | int]:
@@ -1252,12 +1262,15 @@ def sync_agent_instructions(dry_run: bool = False) -> dict[str, str]:
             root.mkdir(parents=True, exist_ok=True)
             target.write_text(rendered, encoding="utf-8")
         results[f"{folder}/{filename}"] = str(target)
-        for asset in ("rules", "guides"):
+        if folder == ".codex":
+            results.update(_sync_codex_rules(project_root, root, dry_run))
+            assets: tuple[str, ...] = ("guides",)
+        else:
+            assets = ("rules", "guides")
+        for asset in assets:
             desc, _ = _sync_file_or_dir(project_root / ".claude" / asset, root / asset, dry_run)
             if desc:
                 results[f"{folder}/{asset}"] = str(root / asset)
-        if folder == ".codex":
-            results.update(_sync_codex_exec_policy(project_root, root, dry_run))
         for asset in (filename, "rules", "guides"):
             personal = Path.home() / f"{folder}-personal" / asset
             _ensure_symlink(root / asset, personal, dry_run=dry_run)
@@ -1307,10 +1320,7 @@ def sync_codex_global_config(
     )
 
     # 2) rules/ — Claude rules를 참조 자료로 미러하고 AGENTS.md 인덱스로 조건부 로딩
-    desc, _ = _sync_file_or_dir(rules_source, agent_root / "rules", dry_run)
-    if desc:
-        results[desc] = str(agent_root / "rules")
-    results.update(_sync_codex_exec_policy(project_root, agent_root, dry_run))
+    results.update(_sync_codex_rules(project_root, agent_root, dry_run))
     # 필요할 때만 읽는 지침. 글로벌 지침의 안내에 따라 해당 작업에서 읽는다.
     desc, _ = _sync_file_or_dir(project_root / ".claude" / "guides", agent_root / "guides", dry_run)
     if desc:

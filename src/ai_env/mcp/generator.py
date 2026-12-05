@@ -231,6 +231,42 @@ class MCPConfigGenerator:
             rest = rest[: -len(".env")]
         return rest or None
 
+    @staticmethod
+    def _lost_unmanaged_keys(
+        existing: Any, generated: Any, merged: Any, path: str = ""
+    ) -> list[str]:
+        """기존 설정 중 생성 결과가 관리하지 않는 값이 병합 뒤 달라진 경로를 돌려준다."""
+        lost: list[str] = []
+        for key, value in existing.items():
+            here = f"{path}.{key}" if path else str(key)
+            if key in generated and isinstance(value, dict) and isinstance(generated[key], dict):
+                sub = merged.get(key) if isinstance(merged.get(key), dict) else {}
+                lost += MCPConfigGenerator._lost_unmanaged_keys(value, generated[key], sub, here)
+            elif key not in generated and merged.get(key) != value:
+                lost.append(here)
+        return lost
+
+    @classmethod
+    def validated_codex_merge(cls, existing: str, generated: str) -> str:
+        """병합하고 결과가 올바른 TOML이며 비관리 설정값을 보존하는지 확인한다.
+
+        Raises:
+            ValueError: 결과가 TOML로 읽히지 않거나 기존 비관리 값이 바뀐 경우. 이때 파일을 쓰지 않는다.
+        """
+        merged = cls.merge_codex_config(existing, generated)
+        try:
+            merged_data = tomllib.loads(merged)
+        except tomllib.TOMLDecodeError as e:
+            raise ValueError(f"Codex 설정 병합 결과가 올바른 TOML이 아니다: {e}") from e
+        try:
+            existing_data = tomllib.loads(existing)
+        except tomllib.TOMLDecodeError:
+            return merged  # 원본을 읽을 수 없으면 보존 대조를 할 수 없다
+        lost = cls._lost_unmanaged_keys(existing_data, tomllib.loads(generated), merged_data)
+        if lost:
+            raise ValueError(f"Codex 설정 병합이 기존 값을 바꾼다: {', '.join(lost[:5])}")
+        return merged
+
     @classmethod
     def merge_codex_config(cls, existing: str, generated: str) -> str:
         """기존 Codex config.toml에 ai-env 관리 블록만 병합.
@@ -347,13 +383,10 @@ class MCPConfigGenerator:
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if name == "codex_global" and isinstance(content, str) and path.exists():
-                    content = self.merge_codex_config(path.read_text(), content)
                     try:
-                        tomllib.loads(content)
-                    except tomllib.TOMLDecodeError as e:
-                        raise ValueError(
-                            f"{name} 병합 결과가 올바른 TOML이 아니라 {path}를 덮어쓰지 않았다: {e}"
-                        ) from e
+                        content = self.validated_codex_merge(path.read_text(), content)
+                    except ValueError as e:
+                        raise ValueError(f"{name}: {path}를 덮어쓰지 않았다. {e}") from e
                 with open(path, "w") as f:
                     if isinstance(content, dict | list):
                         json.dump(content, f, indent=2)

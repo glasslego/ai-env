@@ -68,3 +68,6 @@ cde-ranking-skills
 
 # Local secret deployment backups
 .env-backups/
+
+# 예전 GitHub 토큰 경로(설정은 삭제됨, 남은 토큰 파일이 커밋되지 않게 유지)
+config/github/tokens/

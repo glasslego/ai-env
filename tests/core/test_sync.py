@@ -1544,6 +1544,9 @@ def test_instruction_sync_keeps_codex_exec_policy(tmp_path: Path) -> None:
     (project_root / ".claude" / "rules" / "style.md").write_text("# style")
     (project_root / ".codex" / "rules").mkdir(parents=True)
     (project_root / ".codex" / "rules" / "default.rules").write_text("# policy\n")
+    user_rules = tmp_path / "home" / ".codex" / "rules"
+    user_rules.mkdir(parents=True)
+    (user_rules / "local.rules").write_text("# user policy\n")
 
     with (
         patch("ai_env.core.sync.get_project_root", return_value=project_root),
@@ -1553,3 +1556,4 @@ def test_instruction_sync_keeps_codex_exec_policy(tmp_path: Path) -> None:
 
     assert (tmp_path / "home" / ".codex" / "rules" / "default.rules").exists()
     assert (tmp_path / "home" / ".codex" / "rules" / "style.md").exists()
+    assert (user_rules / "local.rules").read_text() == "# user policy\n"

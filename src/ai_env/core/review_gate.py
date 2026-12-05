@@ -29,7 +29,8 @@ def check_push(
     통과 조건:
     - push 범위 커밋에 Claude·Codex의 approved/changes-requested review가 각각 1개 이상.
     - changes-requested review마다 그 기록을 parent로 둔 fix 기록이 있음.
-    - push할 끝 커밋에 판정 있는 review 또는 blocked가 아닌 fix 기록이 있음(마지막 리뷰·반영 뒤 추가 커밋 없음).
+    - 에이전트별 최신 review가 blocked가 아님.
+    - push할 끝 커밋에 판정 있는 review 또는 그 review에 연결된 fix 기록이 있음(마지막 리뷰·반영 뒤 추가 커밋 없음).
 
     Args:
         project: 저장소 경로.
@@ -61,7 +62,22 @@ def check_push(
     for agent in REVIEW_AGENTS:
         if not any(row.get("agent") == agent for row in reviews):
             problems.append(f"{agent} 리뷰 기록이 push 범위에 없음")
-    fixed = {str(row.get("parent")) for row in records if row["kind"] == "fix"}
+            continue
+        latest = max(
+            (row for row in records if row["kind"] == "review" and row.get("agent") == agent),
+            key=lambda row: str(row.get("created", "")),
+        )
+        if latest.get("report_status") not in COUNTED_REVIEW_STATUSES:
+            problems.append(f"{agent}의 최신 리뷰가 판정 없이 끝남(blocked): {latest['path']}")
+    review_links = {f"[[{Path(str(row['path'])).stem}]]" for row in reviews}
+    valid_fixes = [
+        row
+        for row in records
+        if row["kind"] == "fix"
+        and row.get("report_status") != "blocked"
+        and str(row.get("parent")) in review_links
+    ]
+    fixed = {str(row.get("parent")) for row in valid_fixes}
     for row in reviews:
         if row["report_status"] == "changes-requested":
             if f"[[{Path(str(row['path'])).stem}]]" not in fixed:
@@ -69,8 +85,7 @@ def check_push(
     head_evidence = [
         row
         for row in records
-        if row.get("head") == head_sha
-        and (row in reviews or (row["kind"] == "fix" and row.get("report_status") != "blocked"))
+        if row.get("head") == head_sha and (row in reviews or row in valid_fixes)
     ]
     if not head_evidence:
         problems.append(

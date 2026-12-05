@@ -7,6 +7,11 @@
 
 set -euo pipefail
 
+# `ai-env review request`가 띄운 읽기 전용 리뷰어 세션은 갱신·배포·인계 로드를 하지 않는다.
+if [[ "${AI_ENV_REVIEW_RUN:-}" == "1" ]]; then
+    exit 0
+fi
+
 # 팀 스킬 git pull + 동기화 (백그라운드, 출력 완전 차단)
 AI_ENV_DIR="${HOME}/work/glasslego/ai-env"
 if [[ -d "$AI_ENV_DIR" ]]; then

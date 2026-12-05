@@ -6,6 +6,11 @@
 
 set -euo pipefail
 
+# 읽기 전용 리뷰어 세션은 transcript 백업·인계 파일을 쓰지 않는다.
+if [[ "${AI_ENV_REVIEW_RUN:-}" == "1" ]]; then
+    exit 0
+fi
+
 BACKUP_DIR="${HOME}/work/ai-agent-log/transcripts"
 mkdir -p "$BACKUP_DIR"
 
