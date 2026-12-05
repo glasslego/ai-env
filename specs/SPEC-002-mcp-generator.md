@@ -67,7 +67,7 @@ Claude와 Codex는 같은 기준으로 위험 명령을 막는다.
 |------|------|------|
 | Claude 권한 | `.claude/global/settings.json.template` `permissions` | `deny`: `rm` 재귀 삭제, `sudo rm`, develop·master 삭제·강제 재설정 등. `ask`: `kubectl delete`, `hadoop fs -rm`, `hdfs dfs -rm` |
 | Claude 자동 모드 | 같은 파일 `autoMode` | `environment`, `allow`, `soft_deny`로 자동 승인 범위를 제한 |
-| Codex 실행 정책 | `.codex/rules/default.rules` → `~/.codex/rules/` | `prefix_rule`로 삭제 명령은 `prompt`, 재귀 삭제·보호 브랜치 변경은 `forbidden` |
+| Codex 실행 정책 | `.codex/rules/ai-env.rules` → `~/.codex/rules/` | `prefix_rule`로 삭제 명령은 `prompt`, 재귀 삭제·보호 브랜치 변경은 `forbidden` |
 | 공용 훅 | `.claude/hooks/security_guard.sh` | 양쪽 PreToolUse 훅. 옵션이 앞에 붙는 우회 형태까지 차단 |
 
 ## 6. Task

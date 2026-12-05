@@ -77,7 +77,7 @@ def redact(text: str, limit: int | None = MAX_TEXT_CHARACTERS) -> str:
     text = re.sub(r"(?i)(Bearer\s+)[^\s\"']+", r"\1[REDACTED]", text)
     text = re.sub(
         r"(?i)([\w-]*(?:token|password|secret|api[_-]?key)[\w-]*[\"']?[ \t]*[:=][ \t]*)"
-        r"(?:\"[^\"]*\"|'[^']*'|[^\s,}]+)",
+        r"(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s,}]+)",
         r"\1[REDACTED]",
         text,
     )

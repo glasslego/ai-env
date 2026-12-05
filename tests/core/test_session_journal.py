@@ -162,3 +162,13 @@ def test_obsidian_notes_without_journal_header_are_ignored(tmp_path: Path) -> No
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-s"])
+
+
+def test_redact_keeps_line_structure_of_diff() -> None:
+    """마스킹이 줄을 합치지 않아 diff 줄 수와 접두사가 유지된다."""
+    from ai_env.core.session_journal import redact
+
+    diff = '+token = "abc\n+next line"\n-password: x\n context\n'
+    out = redact(diff, None)
+    assert out.count("\n") == diff.count("\n")
+    assert [line[:1] for line in out.splitlines()] == ["+", "+", "-", " "]

@@ -194,5 +194,6 @@ def test_cross_review_of_partial_range_does_not_count(repo: Path, tmp_path: Path
     )
     save_entry(entry, root)
     problems = check_push(repo, root)
-    assert any("push 범위 일부만 검토한 리뷰" in problem for problem in problems)
-    assert "codex 리뷰 기록이 push 범위에 없음" in problems
+    assert any("push 범위 일부만 검토한 리뷰만 있음" in problem for problem in problems)
+    record(repo, root, "codex", "review", "approved")  # 전체 범위 리뷰가 생기면 통과
+    assert check_push(repo, root) == []

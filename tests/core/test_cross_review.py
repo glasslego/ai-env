@@ -103,6 +103,9 @@ def test_request_records_review_as_other_agent_with_parent(repo: Path, tmp_path:
     assert row["parent"] == f"[[{Path(work['path']).stem}]]"
     assert row["head"] == git(repo, "rev-parse", "HEAD")
     assert "문제 없음" in Path(str(row["path"])).read_text(encoding="utf-8")
+    # 리뷰어용 전체 diff 파일은 요청마다 따로 만들고 리뷰가 끝나면 지운다.
+    assert "ai-env-review-" in prompt
+    assert not list((repo / ".git").glob("ai-env-review-*.diff"))
 
 
 def test_prompt_includes_previous_reviews_and_fixes_of_same_task(

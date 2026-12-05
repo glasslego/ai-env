@@ -1,4 +1,5 @@
-# Codex 실행 정책. ai-env sync가 ~/.codex/rules/default.rules로 복사한다.
+# Codex 실행 정책. ai-env sync가 ~/.codex/rules/ai-env.rules로 복사한다.
+# 사용자 정책(default.rules 등 다른 이름)과 겹치지 않도록 이 파일 이름은 ai-env 전용이다.
 # Claude의 permissions.ask·deny와 같은 기준을 유지한다.
 # 앞에 옵션이 붙는 형태(git -C <경로>, kubectl -n <ns>)는 security_guard.sh 훅이 막는다.
 

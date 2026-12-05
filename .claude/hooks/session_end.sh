@@ -84,11 +84,15 @@ LATEST="${HANDOFF_DIR}/latest.md"
 
 mkdir -p "$ARCHIVE_DIR"
 
-# 자동 요약은 같은 브랜치 작업의 직접 작성한 인계를 대체하지 않는다.
-# 다른 브랜치의 명시적 인계는 보관하고 이번 세션 인계를 새로 쓴다.
+# 자동 요약은 같은 작업(같은 브랜치·HEAD)의 직접 작성한 인계를 대체하지 않는다.
+# 그 밖의 명시적 인계는 보관하고 이번 세션 인계를 새로 쓴다.
+# 같은 브랜치라도 HEAD가 바뀌었으면(다른 작업이 커밋됨) 이전 인계로 보고 보관한다.
 KEEP_EXPLICIT=0
+CURRENT_HEAD="$(git rev-parse HEAD 2>/dev/null || echo "")"
+CHECKPOINT_HEAD="$(grep -m1 '^- Head:' "$LATEST" 2>/dev/null | sed 's/^- Head:[[:space:]]*//; s/[[:space:]].*//' || echo "")"
 if [[ -f "$LATEST" ]] && grep -Fxq -- '- Checkpoint: explicit' "$LATEST" \
-    && grep -Fxq -- "- Branch: ${GIT_BRANCH}" "$LATEST"; then
+    && grep -Fxq -- "- Branch: ${GIT_BRANCH}" "$LATEST" \
+    && [[ -n "$CHECKPOINT_HEAD" && -n "$CURRENT_HEAD" && "$CURRENT_HEAD" == "$CHECKPOINT_HEAD"* ]]; then
     KEEP_EXPLICIT=1
 fi
 if [[ -f "$LATEST" ]] && [[ "$KEEP_EXPLICIT" == "0" ]]; then

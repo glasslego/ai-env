@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .cross_review import RECORD_SCAN_LIMIT, ZERO_REF, push_range, range_commits
+from .session_archives import read_entry_text
 from .session_journal import list_entries
 from .session_storage import git_output, resolve_project
 
@@ -28,8 +29,8 @@ def _covers_range(project: Path, row: dict[str, Any], base_sha: str) -> bool:
     범위 줄이 없는 기록(수동 셀프 리뷰)은 끝 커밋 기준으로만 판단한다.
     """
     try:
-        text = Path(str(row["path"])).read_text(encoding="utf-8")
-    except OSError:
+        text = read_entry_text(Path(str(row["path"])))
+    except (OSError, ValueError):
         return False
     match = RANGE_LINE.search(text)
     if not match:
@@ -83,16 +84,18 @@ def check_push(
     ]
     problems = []
     reviews = []
+    partial = set()
     for row in records:
         if row["kind"] != "review" or row.get("report_status") not in COUNTED_REVIEW_STATUSES:
             continue
         if _covers_range(project, row, base_sha):
             reviews.append(row)
         else:
-            problems.append(f"push 범위 일부만 검토한 리뷰: {row['path']}")
+            partial.add(row.get("agent"))
     for agent in REVIEW_AGENTS:
         if not any(row.get("agent") == agent for row in reviews):
-            problems.append(f"{agent} 리뷰 기록이 push 범위에 없음")
+            note = " (push 범위 일부만 검토한 리뷰만 있음)" if agent in partial else ""
+            problems.append(f"{agent} 리뷰 기록이 push 범위에 없음{note}")
             continue
         latest = max(
             (row for row in records if row["kind"] == "review" and row.get("agent") == agent),

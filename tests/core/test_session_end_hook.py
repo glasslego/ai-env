@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 _HOOK = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "session_end.sh"
-EXPLICIT = "# Handoff\n- Checkpoint: explicit\n- Branch: {branch}\n- cwd: {cwd}\n\n직접 쓴 인계\n"
+EXPLICIT = "# Handoff\n- Checkpoint: explicit\n- Branch: {branch}\n- Head: {head}\n- cwd: {cwd}\n\n직접 쓴 인계\n"
 
 
 def _repo(tmp_path: Path, branch: str) -> Path:
@@ -39,20 +39,30 @@ def _run_hook(repo: Path, home: Path) -> None:
     )
 
 
-@pytest.mark.parametrize(("checkpoint_branch", "kept"), [("main", True), ("other", False)])
-def test_explicit_handoff_kept_only_for_same_branch(
-    tmp_path: Path, checkpoint_branch: str, kept: bool
+@pytest.mark.parametrize(
+    ("checkpoint_branch", "same_head", "kept"),
+    [("main", True, True), ("other", True, False), ("main", False, False)],
+)
+def test_explicit_handoff_kept_only_for_same_work(
+    tmp_path: Path, checkpoint_branch: str, same_head: bool, kept: bool
 ) -> None:
     repo = _repo(tmp_path, "main")
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True, check=True
+    ).stdout.strip()
     latest = repo / ".claude" / "handoff" / "latest.md"
     latest.parent.mkdir(parents=True)
-    latest.write_text(EXPLICIT.format(branch=checkpoint_branch, cwd=repo))
+    latest.write_text(
+        EXPLICIT.format(branch=checkpoint_branch, head=head if same_head else "0" * 40, cwd=repo)
+    )
 
     _run_hook(repo, tmp_path / "home")
 
     assert ("직접 쓴 인계" in latest.read_text()) is kept
     archived = list((latest.parent / "archive").glob("*.md"))
     assert bool(archived) is not kept
+    index = (tmp_path / "home" / ".claude" / "handoffs" / "index.jsonl").read_text()
+    assert str(latest) in index
 
 
 def test_review_session_writes_nothing(tmp_path: Path) -> None:

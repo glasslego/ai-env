@@ -1496,7 +1496,7 @@ def test_sync_codex_global_config_copies_exec_policy_rules(tmp_path, mock_secret
     (rules_dir / "style.md").write_text("# style")
     policy_dir = project_root / ".codex" / "rules"
     policy_dir.mkdir(parents=True)
-    (policy_dir / "default.rules").write_text(
+    (policy_dir / "ai-env.rules").write_text(
         'prefix_rule(pattern=["kubectl", "delete"], decision="prompt")\n'
     )
 
@@ -1509,7 +1509,7 @@ def test_sync_codex_global_config_copies_exec_policy_rules(tmp_path, mock_secret
         sync_codex_global_config()
 
     assert (target_rules / "style.md").exists()
-    assert "kubectl" in (target_rules / "default.rules").read_text()
+    assert "kubectl" in (target_rules / "ai-env.rules").read_text()
 
 
 def test_dirty_checkout_at_develop_uses_isolated_worktree(tmp_path: Path) -> None:
@@ -1543,10 +1543,11 @@ def test_instruction_sync_keeps_codex_exec_policy(tmp_path: Path) -> None:
     (project_root / ".claude" / "rules").mkdir(parents=True)
     (project_root / ".claude" / "rules" / "style.md").write_text("# style")
     (project_root / ".codex" / "rules").mkdir(parents=True)
-    (project_root / ".codex" / "rules" / "default.rules").write_text("# policy\n")
+    (project_root / ".codex" / "rules" / "ai-env.rules").write_text("# policy\n")
     user_rules = tmp_path / "home" / ".codex" / "rules"
     user_rules.mkdir(parents=True)
     (user_rules / "local.rules").write_text("# user policy\n")
+    (user_rules / "default.rules").write_text("# user default\n")
 
     with (
         patch("ai_env.core.sync.get_project_root", return_value=project_root),
@@ -1554,6 +1555,7 @@ def test_instruction_sync_keeps_codex_exec_policy(tmp_path: Path) -> None:
     ):
         sync_agent_instructions()
 
-    assert (tmp_path / "home" / ".codex" / "rules" / "default.rules").exists()
+    assert (tmp_path / "home" / ".codex" / "rules" / "ai-env.rules").exists()
     assert (tmp_path / "home" / ".codex" / "rules" / "style.md").exists()
     assert (user_rules / "local.rules").read_text() == "# user policy\n"
+    assert (user_rules / "default.rules").read_text() == "# user default\n"

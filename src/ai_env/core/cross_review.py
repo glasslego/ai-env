@@ -64,6 +64,12 @@ def range_commits(project: Path, base_sha: str, head_sha: str) -> list[str]:
     return output.splitlines()
 
 
+def review_diff_path(project: Path, base_sha: str, head_sha: str) -> Path:
+    """리뷰 요청 하나가 쓰는 전체 diff 파일 경로(.git 아래, 요청마다 다름)."""
+    git_dir = Path(git_output(project, "rev-parse", "--absolute-git-dir"))
+    return git_dir / f"ai-env-review-{base_sha[:12]}-{head_sha[:12]}-{os.getpid()}.diff"
+
+
 def _excerpt(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[:limit] + "\n[TRUNCATED]"
 
@@ -115,8 +121,7 @@ def build_prompt(
     stat = git_output(project, "diff", "--stat", f"{base_sha}..{head_sha}")
     full_diff = redact(git_output(project, "diff", f"{base_sha}..{head_sha}", strict=True), None)
     diff = _excerpt(full_diff, MAX_DIFF_CHARACTERS)
-    git_dir = Path(git_output(project, "rev-parse", "--absolute-git-dir"))
-    diff_file = git_dir / "ai-env-review.diff"
+    diff_file = review_diff_path(project, base_sha, head_sha)
     diff_file.write_text(full_diff, encoding="utf-8")
     return f"""너는 ai-env 저장소의 {reviewer} 리뷰어다. {author}가 작성한 push 전 변경을 독립적으로 검토한다.
 
@@ -326,6 +331,7 @@ def request_review(
         summary = (
             f"{header}- 판정: blocked (리뷰어 실행 실패 또는 대상 변경)\n\n## 오류\n\n{failure}\n"
         )
+    review_diff_path(project, base_sha, head_sha).unlink(missing_ok=True)
     saved = save_entry(
         JournalEntry(
             cwd=str(project),
