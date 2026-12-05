@@ -12,7 +12,7 @@ description: 새로운 MCP 서버를 ai-env에 등록합니다
 
 1. **기존 MCP 서버 목록 확인**
    ```bash
-   cat /Users/megan/work/ai-env/config/mcp_servers.yaml
+   cat /Users/megan/work/glasslego/ai-env/config/mcp_servers.yaml
    ```
 
 2. **config/mcp_servers.yaml에 새 서버 추가**
@@ -24,12 +24,12 @@ description: 새로운 MCP 서버를 ai-env에 등록합니다
 
 3. **필요한 환경변수가 있다면 .env에 추가**
    ```bash
-   cd /Users/megan/work/ai-env && uv run ai-env secrets set NEW_KEY "value"
+   cd /Users/megan/work/glasslego/ai-env && uv run ai-env secrets set NEW_KEY "value"
    ```
 
 4. **설정 동기화**
    ```bash
-   cd /Users/megan/work/ai-env && uv run ai-env sync
+   cd /Users/megan/work/glasslego/ai-env && uv run ai-env sync
    ```
 
 5. **결과 확인**

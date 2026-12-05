@@ -39,7 +39,6 @@ build/
 secrets/
 
 # GitHub tokens
-config/github/tokens/*.token
 
 # Generated configs
 generated/

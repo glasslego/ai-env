@@ -1255,7 +1255,7 @@ def sync_codex_global_config(
     출력:
     - ~/.codex/AGENTS.md          ← .claude/global/CLAUDE.md + 스킬 인덱스
     - ~/.codex/rules/             ← .claude/rules + AGENTS.md 로딩 인덱스, .codex/rules/*.rules 실행 정책
-    - ~/.codex/skills/            ← .claude/skills + team skills (Codex YAML로 정규화)
+    - ~/.codex/skills/            ← megan-harness/skills + team skills (Codex YAML로 정규화)
     - ~/.agents/skills/           ← 동일 (Codex 0.125+ 통합 스킬 위치)
     - ~/.codex/commands/          ← .claude/commands/ MD 트리 (참조)
     - ~/.codex/project-profile.yaml ← .claude/project-profile.yaml
