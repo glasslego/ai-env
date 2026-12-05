@@ -214,6 +214,18 @@ claude enterprise              # legacy alias: 팀 플랜 프로필로 실행
 - 권한(`permissions`)·`skipDangerousModePermissionPrompt`·hooks·MCP는 두 프로필 모두 동일
   (오직 **로그인 저장 위치만 분리**)
 - 모델 ID는 둘 다 direct Claude Code 형식을 사용한다.
+
+### 위험 명령 정책 (Claude·Codex 공통)
+
+| 기준 | Claude | Codex |
+|---|---|---|
+| `kubectl delete`, `hadoop fs -rm`, `hdfs dfs -rm`은 항상 확인 | 템플릿 `permissions.ask` | `.codex/rules/default.rules` `prompt` |
+| `rm -r`·`rm -rf` 등 재귀 삭제는 강제 여부·대상과 상관없이 금지 | 템플릿 `permissions.deny` + `security_guard.sh` | `default.rules` `forbidden` + `security_guard.sh` |
+| develop·master 삭제·이름 변경·강제 재설정 금지 | 템플릿 `permissions.deny` + `security_guard.sh` | `default.rules` `forbidden` + `security_guard.sh` |
+| 자동 모드 판단 기준 | 템플릿 `autoMode` | — |
+
+- `ai-env sync`가 템플릿을 `~/.claude/settings.json`에, `default.rules`를 `~/.codex/rules/`에 배포한다. 배포본을 직접 고치면 다음 sync에서 사라진다.
+- `git -C <경로>`·`kubectl -n <ns>`처럼 옵션이 앞에 오는 형태는 접두어 규칙이 놓칠 수 있어 `security_guard.sh` 정규식이 함께 막는다.
 - 공용 자산(CLAUDE.md/commands/rules/skills/agents/hooks)은 `~/.claude`를 가리키는 심링크로 재사용
 - `ai-env sync`가 `~/.claude-personal/settings.json` + 심링크를 생성한다
 - 첫 personal 실행 시 `claude personal`로 개인 계정 로그인이 필요하다

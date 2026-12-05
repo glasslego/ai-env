@@ -1483,3 +1483,30 @@ def test_detached_develop_checkout_needs_no_rebase(tmp_path: Path) -> None:
 
     assert _prepare_cde_ranking_skills_for_sync(project, repo) == repo
     assert not (project / ".claude/worktrees").exists()
+
+
+def test_sync_codex_global_config_copies_exec_policy_rules(tmp_path, mock_secrets_manager):
+    """Claude rules 미러 뒤에도 Codex 실행 정책 파일이 남는다."""
+    project_root = tmp_path / "ai-env"
+    global_dir = project_root / ".claude" / "global"
+    global_dir.mkdir(parents=True)
+    (global_dir / "CLAUDE.md").write_text("# Global Instructions")
+    rules_dir = project_root / ".claude" / "rules"
+    rules_dir.mkdir(parents=True)
+    (rules_dir / "style.md").write_text("# style")
+    policy_dir = project_root / ".codex" / "rules"
+    policy_dir.mkdir(parents=True)
+    (policy_dir / "default.rules").write_text(
+        'prefix_rule(pattern=["kubectl", "delete"], decision="prompt")\n'
+    )
+
+    target_rules = tmp_path / "home" / ".codex" / "rules"
+
+    with (
+        patch("ai_env.core.sync.get_project_root", return_value=project_root),
+        patch("pathlib.Path.home", return_value=tmp_path / "home"),
+    ):
+        sync_codex_global_config()
+
+    assert (target_rules / "style.md").exists()
+    assert "kubectl" in (target_rules / "default.rules").read_text()

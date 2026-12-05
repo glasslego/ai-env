@@ -1254,7 +1254,7 @@ def sync_codex_global_config(
 
     출력:
     - ~/.codex/AGENTS.md          ← .claude/global/CLAUDE.md + 스킬 인덱스
-    - ~/.codex/rules/             ← .claude/rules + AGENTS.md 로딩 인덱스
+    - ~/.codex/rules/             ← .claude/rules + AGENTS.md 로딩 인덱스, .codex/rules/*.rules 실행 정책
     - ~/.codex/skills/            ← .claude/skills + team skills (Codex YAML로 정규화)
     - ~/.agents/skills/           ← 동일 (Codex 0.125+ 통합 스킬 위치)
     - ~/.codex/commands/          ← .claude/commands/ MD 트리 (참조)
@@ -1291,6 +1291,14 @@ def sync_codex_global_config(
     desc, _ = _sync_file_or_dir(rules_source, agent_root / "rules", dry_run)
     if desc:
         results[desc] = str(agent_root / "rules")
+    # Codex 실행 정책(*.rules)은 Claude rules 미러 뒤에 복사해 덮어쓰이지 않게 한다.
+    policy_files = sorted((project_root / ".codex" / "rules").glob("*.rules"))
+    if policy_files:
+        if not dry_run:
+            (agent_root / "rules").mkdir(parents=True, exist_ok=True)
+            for policy_file in policy_files:
+                shutil.copy2(policy_file, agent_root / "rules" / policy_file.name)
+        results[f"codex exec policy ({len(policy_files)} files)"] = str(agent_root / "rules")
     # 필요할 때만 읽는 지침. 글로벌 지침의 안내에 따라 해당 작업에서 읽는다.
     desc, _ = _sync_file_or_dir(project_root / ".claude" / "guides", agent_root / "guides", dry_run)
     if desc:

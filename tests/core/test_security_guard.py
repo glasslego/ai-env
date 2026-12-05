@@ -1,0 +1,78 @@
+"""Claude·Codex 공용 PreToolUse 훅(security_guard.sh)의 차단 범위 검증."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+_HOOK = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "security_guard.sh"
+
+
+def _run(command: str) -> int:
+    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+    return subprocess.run(
+        ["bash", str(_HOOK)], input=payload, capture_output=True, text=True, check=False
+    ).returncode
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rm -rf /",
+        "rm -rf /*",
+        "rm -rf ~",
+        "rm -rf ~/*",
+        "rm -rf $HOME",
+        'rm -rf "$HOME"',
+        "rm -rf /private/tmp/build",
+        "rm -rf build",
+        "rm -fr build",
+        "rm -Rf build",
+        "rm -r -f build",
+        "rm -f -r build",
+        "rm --recursive --force build",
+        "sudo rm -rf build",
+        "cd /tmp && rm -rfv build",
+        "find . -name x -exec rm -rf {} +",
+        "rm -r build",
+        "rm -R build",
+        "rm -ri build",
+        "rm --recursive build",
+        "ls && rm -r build",
+        "echo x | xargs rm -r",
+        "out=$(rm -r build)",
+        "git branch -D develop",
+        "git -C /repo branch -D master",
+        "git branch -d feature develop",
+        "cd /repo && git branch -m master main",
+        "git push origin --delete develop",
+        "git push -d origin master",
+        "git push origin :develop",
+        "git update-ref -d refs/heads/master",
+    ],
+)
+def test_blocks_recursive_rm_and_protected_branch_deletion(command: str) -> None:
+    assert _run(command) == 2
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rm -f build.log",
+        "rm build.log",
+        "git rm --cached file",
+        "git rm -r --cached dir",
+        'grep -rn "rm -rf" bin/',
+        "echo docs-rf",
+        "git branch -D CDETEAM-1234",
+        "git branch -D developer",
+        "git branch -f feature origin/develop",
+        "git push origin develop",
+        "git push --force-with-lease=CDETEAM-1:abc origin CDETEAM-1",
+    ],
+)
+def test_allows_ordinary_paths_and_branches(command: str) -> None:
+    assert _run(command) == 0

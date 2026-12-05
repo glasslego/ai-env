@@ -1,0 +1,35 @@
+# Codex 실행 정책. ai-env sync가 ~/.codex/rules/default.rules로 복사한다.
+# Claude의 permissions.ask·deny와 같은 기준을 유지한다.
+# 앞에 옵션이 붙는 형태(git -C <경로>, kubectl -n <ns>)는 security_guard.sh 훅이 막는다.
+
+# 삭제 명령은 항상 사용자 확인을 받는다.
+prefix_rule(pattern=["kubectl", "delete"], decision="prompt")
+prefix_rule(pattern=["hadoop", "fs", ["-rm", "-rmr", "-rmdir"]], decision="prompt")
+prefix_rule(pattern=["hdfs", "dfs", ["-rm", "-rmr", "-rmdir"]], decision="prompt")
+
+# rm 재귀 삭제는 강제 여부·대상과 상관없이 금지한다. 다른 형태는 security_guard.sh가 막는다.
+prefix_rule(pattern=["rm", ["-r", "-R", "-rf", "-fr", "-Rf", "-fR", "-rv", "-vr", "-Rv", "-vR", "-rfv", "-vrf", "-ri", "-ir", "-rI", "--recursive"]], decision="forbidden")
+prefix_rule(pattern=["sudo", "rm", ["-r", "-R", "-rf", "-fr", "-Rf", "-fR", "-rv", "-vr", "-Rv", "-vR", "-rfv", "-vrf", "-ri", "-ir", "-rI", "--recursive"]], decision="forbidden")
+prefix_rule(pattern=["rm", ["-f", "--force"], ["-r", "-R", "--recursive"]], decision="forbidden")
+
+# develop·master 브랜치는 삭제·이름 변경·강제 재설정하지 않는다.
+prefix_rule(
+    pattern=["git", "branch", ["-D", "-d", "--delete", "-m", "-M", "-f", "--force"], ["develop", "master"]],
+    decision="forbidden",
+)
+prefix_rule(
+    pattern=["git", "push", ["origin", "upstream"], ["--delete", "-d"], ["develop", "master"]],
+    decision="forbidden",
+)
+prefix_rule(
+    pattern=["git", "push", ["--delete", "-d"], ["origin", "upstream"], ["develop", "master"]],
+    decision="forbidden",
+)
+prefix_rule(
+    pattern=["git", "push", ["origin", "upstream"], [":develop", ":master", ":refs/heads/develop", ":refs/heads/master"]],
+    decision="forbidden",
+)
+prefix_rule(
+    pattern=["git", "update-ref", "-d", ["refs/heads/develop", "refs/heads/master"]],
+    decision="forbidden",
+)

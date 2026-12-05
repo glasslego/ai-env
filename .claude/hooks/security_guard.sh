@@ -21,10 +21,9 @@ DANGEROUS_PATTERNS=(
   "DELETE FROM.*WHERE 1"
 
   # --- 파일시스템 ---
-  "rm -rf /"
-  "rm -rf /*"
-  "rm -rf ~"
-  "rm -rf \$HOME"
+  # rm 재귀 삭제(-r·-R·--recursive, 강제 여부 무관)는 명령 위치에서 모두 막는다.
+  # grep -i 로 검사하므로 r 은 R 도 포함한다.
+  "(^|[;&|(\`]|-exec|-execdir |xargs( -[^ ]+)* )[[:space:]]*(sudo[[:space:]]+)?rm[[:space:]]([^;&|]*[[:space:]])?(-[a-zA-Z]*r[a-zA-Z]*|--recursive)([[:space:]]|$)"
 
   # --- Git 파괴적 명령 ---
   "git push --force main"
@@ -33,6 +32,12 @@ DANGEROUS_PATTERNS=(
   "git push -f master"
   "git push --force-with-lease main"
   "git push --force-with-lease master"
+
+  # --- 보호 브랜치(develop·master) 삭제·이름 변경·강제 재설정 ---
+  "git( -C [^ ]+)? branch( [^ ]+)* (-D|-d|--delete|-m|-M|-f|--force)( [^ ]+)* (develop|master)( |$)"
+  "git( -C [^ ]+)? push( [^ ]+)* (--delete|-d)( [^ ]+)* (develop|master)( |$)"
+  "git( -C [^ ]+)? push( [^ ]+)* :(refs/heads/)?(develop|master)( |$)"
+  "git( -C [^ ]+)? update-ref -d refs/heads/(develop|master)( |$)"
 
   # --- 레포지토리 삭제 ---
   "gh repo delete"
