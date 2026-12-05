@@ -22,7 +22,7 @@ description: 변경사항을 task(기능) 단위로 나눠 spec/task 컨벤션 �
   - 세션 시작 전부터 있던 uncommitted 작업이 섞였는지 확인 — 다른 spec 일 수 있으므로 처리 방향을 사용자에게 확인.
   - 한 파일이 여러 작업에 걸쳐 수정됐으면 hunk 분리가 필요한데, 비대화형 환경엔 `git add -p`/`-i` 가 없다.
     → 그 파일을 **주 작업(dominant) 커밋에 배정**하고, 어느 커밋에 묶였는지 보고에 명시한다.
-- spec/task 식별자 확정: `specs/` 문서가 있으면 그 번호(`spec-013`), 없으면 의미 있는 라벨(`spec-narrow/task-scope`).
+- spec/task 식별자 확정: `specs/` 문서가 있으면 그 번호(`spec-019`), 없으면 의미 있는 라벨(`spec-narrow/task-scope`).
 
 ## 2. task별 스테이징 & 커밋 (그룹마다 반복)
 1. `git add <해당 경로들>` — 삭제/이동도 경로를 add 하면 스테이징된다.

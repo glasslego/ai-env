@@ -217,7 +217,7 @@ class TestCheckEnv:
 
 class TestCheckTools:
     def test_installed_tool(self) -> None:
-        """설치된 도구는 pass (SPEC-013: claude + codex)"""
+        """설치된 도구는 pass (claude + codex)"""
         report = DoctorReport()
         with patch("ai_env.core.doctor.shutil.which", return_value="/usr/local/bin/test"):
             check_tools(report)

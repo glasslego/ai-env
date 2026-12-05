@@ -15,8 +15,8 @@ clear ownership boundaries:
 - `cde-skills` and `cde-ranking-skills` are canonical team/domain libraries.
 - `megan-harness` should encode Megan's personal work style, automation defaults,
   token-saving wrappers, and session memory.
-- Every coding-agent session must leave durable traces for handoff and Obsidian
-  ontology building.
+- Every coding-agent session must leave durable traces for handoff and the
+  Obsidian work journal.
 
 ## Acceptance Criteria
 
@@ -24,8 +24,6 @@ clear ownership boundaries:
 
 - `megan-harness` wrappers stay short and delegate domain details to
   `cde-skills` / `cde-ranking-skills`.
-- A token report identifies the largest skill files and likely compaction
-  targets.
 
 ### AC-2: Claude/Codex Compatibility
 
@@ -40,8 +38,8 @@ clear ownership boundaries:
 - Claude and Codex receive session lifecycle hooks.
 - Session end writes project-local `.claude/handoff/latest.md`.
 - Session end appends global `~/.claude/handoffs/index.jsonl`.
-- Session end stores an Obsidian markdown note through `ai-env session save`.
-- Session notes contain an `## Ontology Seeds` section.
+- 양 도구의 훅이 `session_journal.sh` → `ai_env.core.session_hooks`로 응답마다
+  Obsidian `00_session/<저장소>/agent-logs/`에 기록한다.
 
 ### AC-4: Harness Roadmap
 
@@ -51,22 +49,12 @@ clear ownership boundaries:
 ## Tasks
 
 - [x] Task-01: Merge Codex compatibility branch into local `main`.
-- [x] Task-02: Add token report generation for skill files.
 - [x] Task-03: Add Megan harness roadmap.
 - [x] Task-04: Sync Codex hooks and generate hooks.json from ai-env.
-- [x] Task-05: Add Obsidian ontology seed section to session notes.
-- [x] Task-06: Add ontology extraction script from session notes.
 - [x] Task-07: Compact top cde-ranking wrapper skills into references-backed
   summaries.
 - [x] Task-08: Add Claude agent definitions for Megan harness roles.
 - [x] Task-09: Store coding-agent session notes in Obsidian `00_session`.
-
-## Notes
-
-- Initial `cde-skills` and `cde-ranking-skills` pull from `develop` failed
-  because SSH to `github.daumkakao.com:22` timed out.
-- After VPN connection, both symlinked repositories pulled successfully and were
-  already up to date.
 
 ## TASK-merged-local-cleanup
 

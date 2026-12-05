@@ -45,7 +45,7 @@ uv run ai-env sync --preferences-only
 - TOML 병합은 생성 결과가 명시한 키만 변경하고, 원본에만 있는 features/env/tui 내부 상태·plugins·프로젝트 신뢰를 보존한다.
 - CLI 미리보기는 파일·디렉터리·백업을 만들지 않는다. 모델 변경 키가 선호 정본에 있으면 배포를 거절한다.
 - 다른 독립 personal 설정 파일도 개별 병합한다. 현재 Codex personal은 회사용 config에 대한 symlink이며 인증 파일은 별도 그대로 둔다.
-- 이 기능은 기존 대화 이름이나 transcript를 바꾸지 않는다. 세션 이름 관리는 `docs/SESSION-NAMING-DESIGN.md`의 별도 미구현 제안이다.
+- 이 기능은 기존 대화 이름이나 transcript를 바꾸지 않는다.
 - 실제 비용·시간 절감률은 미측정이며 실제 LLM 호출을 검증 목적으로 추가하지 않는다.
 
 근거: [Codex 공식 설정](https://learn.chatgpt.com/docs/config-file/config-reference), [Claude 공식 설정](https://code.claude.com/docs/en/settings-reference).

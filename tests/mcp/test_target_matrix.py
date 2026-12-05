@@ -1,4 +1,4 @@
-"""MCP target matrix tests for default configuration (Claude+Codex 전용, SPEC-013)."""
+"""MCP target matrix tests for default configuration (Claude+Codex 전용)."""
 
 from ai_env.core.config import load_mcp_config
 
@@ -27,7 +27,7 @@ def test_replaced_jira_wiki_mcp_is_not_configured():
 
 
 def test_no_dropped_targets_remain():
-    """SPEC-013: Gemini/Antigravity/ChatGPT 타겟이 mcp_servers.yaml에 남아있지 않음."""
+    """Gemini/Antigravity/ChatGPT 타겟이 mcp_servers.yaml에 남아있지 않음."""
     mcp_config = load_mcp_config()
     forbidden = {"gemini", "antigravity", "chatgpt_desktop"}
     for name, server in mcp_config.mcp_servers.items():

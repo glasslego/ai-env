@@ -91,7 +91,7 @@ def check_env(report: DoctorReport) -> None:
 
 
 def check_tools(report: DoctorReport) -> None:
-    """CLI 도구 설치 검사 (SPEC-013: claude + codex만)"""
+    """CLI 도구 설치 검사 (claude·codex만)"""
     tools = ["claude", "codex"]
     for tool in tools:
         path = shutil.which(tool)

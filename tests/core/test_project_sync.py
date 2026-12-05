@@ -96,7 +96,7 @@ def test_sync_project_claude_to_codex_dry_run(tmp_path: Path) -> None:
 def test_sync_project_claude_to_codex_mirrors_commands_and_profile(
     tmp_path: Path,
 ) -> None:
-    """SPEC-013 AC-2: 프로젝트 sync도 commands/와 project-profile.yaml 미러."""
+    """프로젝트 sync도 commands/와 project-profile.yaml 미러."""
     project_dir = tmp_path / "sample-project"
     (project_dir / ".claude" / "skills" / "x").mkdir(parents=True)
     (project_dir / ".claude" / "skills" / "x" / "SKILL.md").write_text("# x")

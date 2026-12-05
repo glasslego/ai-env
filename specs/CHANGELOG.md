@@ -2,6 +2,13 @@
 
 SPEC 문서 관련 변경 이력은 이 파일에서만 관리합니다.
 
+## v1.7 (2026-12-05)
+
+- 오래된 spec 삭제: `SPEC-004`(CLI 정본은 README), `SPEC-006`(Teammate Mode·permissions 제거, 스킬 frontmatter 정규화는 `SPEC-003`으로 이관),
+  `SPEC-013`(끝난 범위 축소 작업), `SPEC-018`(모든 Task 완료, 결과는 hook·guides에 반영)
+- 일회성·미구현 docs 7개 삭제(SESSION-NAMING-DESIGN, AI-ENV-REVIEW, RANKING-PLUGIN-ASSESSMENT, harness-analysis, harness-research, skills-token-analysis, team-skills-env-audit)
+- `SPEC-020` 초안 추가: 스킬 배포 전 검사·버전 고정·사용량 보고
+
 ## v1.6 (2026-07-23)
 
 - ai-env 사용 범위를 **Claude Code + Codex 설정 동기화** 전용으로 축소

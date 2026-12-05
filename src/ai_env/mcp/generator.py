@@ -359,7 +359,7 @@ class MCPConfigGenerator:
         return path
 
     def save_all(self, dry_run: bool = False) -> dict[str, Path]:
-        """Claude Code + Codex 설정 파일 저장 (SPEC-013)."""
+        """Claude Code + Codex 설정 파일 저장."""
         codex_config = self.generate_codex()
 
         configs: list[tuple[str, str, Any]] = [

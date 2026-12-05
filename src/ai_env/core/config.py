@@ -20,7 +20,7 @@ class ProviderConfig(BaseModel):
 
 
 class OutputsConfig(BaseModel):
-    """출력 경로 설정 (Claude + Codex 전용, SPEC-013)"""
+    """출력 경로 설정 (Claude + Codex 전용)"""
 
     # Desktop 앱
     claude_desktop: str = "~/Library/Application Support/Claude/claude_desktop_config.json"

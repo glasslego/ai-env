@@ -10,7 +10,7 @@
    미스 트리거되거나 컨텍스트 낭비를 일으킨다. 직접 큐레이션해 적중률을 높인다.
 2. **Obsidian 중심 통합** — Obsidian vault(`~/Documents/Obsidian Vault`, 공백 포함)를
    업무 정리·Jira·git·세션 기록의 단일 substrate로 사용. ai-env의
-   `session-save`(SPEC-013)·`handoff-resume`(SPEC-014) 자산을 베이스로 확장.
+   `handoff-resume`(SPEC-014) 자산을 베이스로 확장.
 
    Vault 디렉토리 매핑 (megan vault 컨벤션, 숫자 prefix dewey-style):
    - sessions → `90_journal/04_sessions/`
@@ -71,7 +71,7 @@ ai-env sync 가 이미 ~/.claude/skills/ 에 배포한다. megan-harness 에서�
 | vault-lint | **이식**: `obsidian/vault-lint` | 고아·끊긴 wikilink 점검. 가벼운 Python 스크립트. |
 | distill | **이식**: `obsidian/distill` | 토큰 효율적 트랜스크립트 압축. 핵심. |
 | auto-wikilink | **이식**: `obsidian/auto-wikilink` | 노트 작성 시 자동 링크 후보 제시. |
-| session-saver | **흡수**: ai-env `session-save` 확장 (SPEC-013 베이스) | ai-env 자산 우선. |
+| session-saver | **흡수**: ai-env `session-save` 확장 | ai-env 자산 우선. |
 | auto-session-archive | **이식**: `obsidian/auto-session-archive` | jsonl raw archive → distill 큐. |
 | jira-create, jira-update | **이식**: `work/jira-task` (단일 스킬로 통합) | Obsidian vault `jira/{KEY}.md` ↔ Jira API. |
 | wrap-up | **이식**: `work/wrap-up` | 일일/세션 마무리. |

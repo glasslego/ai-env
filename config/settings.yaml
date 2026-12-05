@@ -17,7 +17,7 @@ codex_model_reasoning_effort: xhigh
 cmux_enabled: true
 
 # === AI Providers ===
-# 사용 범위: Claude Code + Codex (SPEC-013).
+# 사용 범위: Claude Code + Codex.
 # 다른 도구는 본 코드베이스에서 더 이상 지원하지 않는다.
 providers:
   claude:

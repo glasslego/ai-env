@@ -228,7 +228,7 @@ startup_timeout_sec = 30
 
 
 class TestSaveAllTargets:
-    """SPEC-013: save_all이 Claude+Codex 타겟만 생성한다."""
+    """save_all이 Claude+Codex 타겟만 생성한다."""
 
     def _make_generator(self) -> MCPConfigGenerator:
         secrets = MagicMock()

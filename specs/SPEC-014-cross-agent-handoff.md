@@ -3,7 +3,7 @@ id: SPEC-014
 title: Cross-Agent 핸드오프 — Claude 세션 종료 → Codex 이어작업 (cwd 격리)
 status: implemented
 created: 2026-04-30
-updated: 2026-04-30
+updated: 2026-12-05
 ---
 
 # SPEC-014: Cross-Agent 핸드오프 (cwd 격리)
@@ -45,7 +45,7 @@ Codex CLI 를 띄워 이어 작업하고 싶다. 현재는 다음과 같은 한�
   ~200B → 약 50만 세션). 별도 cleanup 은 후속 SPEC.
 
 ### AC-3 (Codex 인계 스킬)
-- `.claude/skills/handoff-resume/SKILL.md` 추가. 트리거: "이어서 해줘",
+- `megan-harness/skills/ai-env/handoff-resume/SKILL.md` 추가. 트리거: "이어서 해줘",
   "resume", "continue claude session", "이전 세션 이어".
 - 동작: 현재 cwd 의 `.claude/handoff/latest.md` 존재 확인 → frontmatter 의 `cwd:`
   가 현재 cwd 와 일치하는지 검증 → 본문을 출력하고 작업 재개.
@@ -72,7 +72,7 @@ Codex CLI 를 띄워 이어 작업하고 싶다. 현재는 다음과 같은 한�
 
 - [x] H-1: SPEC-014 작성 (본 문서)
 - [x] H-2: `.claude/hooks/session_end.sh` 강화 — cwd 메타 + 글로벌 인덱스
-- [x] H-3: `.claude/skills/handoff-resume/SKILL.md` 추가
+- [x] H-3: `megan-harness/skills/ai-env/handoff-resume/SKILL.md` 추가
 - [x] H-4: 글로벌 CLAUDE.md 정책 + 검증 + 커밋
 
 ## 6. 검증

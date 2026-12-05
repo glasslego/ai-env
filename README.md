@@ -1,7 +1,7 @@
 # ai-env
 
 **Claude Code + Codex CLI** 개발 환경의 MCP 서버와 설정을 한 곳에서 관리하는 CLI.
-(Gemini / Antigravity / ChatGPT Desktop 지원은 SPEC-013 정리에서 제거됨.)
+(Gemini / Antigravity / ChatGPT Desktop 지원은 2026-07에 제거됨.)
 
 > **사용 예시**: 시나리오별 상세 가이드는 [docs/USAGE-EXAMPLES.md](docs/USAGE-EXAMPLES.md) 참조.
 
@@ -95,7 +95,7 @@ uv run ai-env wiki --vault "/path/to/vault" search "지식 종합"
                     ~/.codex/project-profile.yaml
 ```
 
-ai-env는 Claude + Codex 두 타겟만 지원한다 (SPEC-013).
+ai-env는 Claude + Codex 두 타겟만 지원한다.
 
 ## CLI 명령어
 
@@ -176,8 +176,8 @@ ai-env project sync-codex
 
 - `CLAUDE.md` → `AGENTS.md` (기본: 심볼릭 링크)
 - `.claude/skills/` → `.codex/skills/` (Codex 호환 YAML로 정규화 복사)
-- `.claude/commands/` → `.codex/commands/` (참조용 .md 트리 복사, SPEC-013)
-- `.claude/project-profile.yaml` → `.codex/project-profile.yaml` (SPEC-013)
+- `.claude/commands/` → `.codex/commands/` (참조용 .md 트리 복사)
+- `.claude/project-profile.yaml` → `.codex/project-profile.yaml`
 
 기존 일반 파일/디렉토리가 있으면 `.bak.<timestamp>`로 백업 후 교체합니다.
 
