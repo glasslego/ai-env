@@ -52,6 +52,9 @@ def _run(command: str, payload_obj: dict | None = None) -> int:
         "git push -d origin master",
         "git push origin :develop",
         "git update-ref -d refs/heads/master",
+        "kubectl -n ranking delete pod x",
+        "kubectl --context stage delete deploy y",
+        "hdfs dfs -D fs.trash.interval=0 -rm /tmp/x",
     ],
 )
 def test_blocks_recursive_rm_and_protected_branch_deletion(command: str) -> None:
@@ -67,6 +70,9 @@ def test_blocks_recursive_rm_and_protected_branch_deletion(command: str) -> None
         "git rm -r --cached dir",
         'grep -rn "rm -rf" bin/',
         "echo docs-rf",
+        "kubectl delete pod x -n ranking",
+        "kubectl -n ranking get pods",
+        "hdfs dfs -rm /tmp/x",
         "git branch -D CDETEAM-1234",
         "git branch -D developer",
         "git branch -f feature origin/develop",

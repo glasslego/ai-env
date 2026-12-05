@@ -352,3 +352,16 @@ def test_validated_codex_merge_keeps_managed_updates():
     data = tomllib.loads(merged)
     assert data["model"] == "new"
     assert data["projects"]["~/x"]["trust_level"] == "trusted"
+
+
+def test_validated_codex_merge_replaces_managed_mcp_block():
+    """관리 MCP 서버 블록은 사용자 키가 있어도 생성 결과로 교체된다."""
+    existing = """[mcp_servers.ctx]
+command = "old"
+tool_timeout_sec = 99
+"""
+    generated = """[mcp_servers.ctx]
+command = "npx"
+"""
+    merged = tomllib.loads(MCPConfigGenerator.validated_codex_merge(existing, generated))
+    assert merged["mcp_servers"]["ctx"]["command"] == "npx"

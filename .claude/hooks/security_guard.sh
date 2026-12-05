@@ -30,6 +30,11 @@ DANGEROUS_PATTERNS=(
   # grep -i 로 검사하므로 r 은 R 도 포함한다.
   "(^|[;&|(\`]|-exec|-execdir |xargs( -[^ ]+)* )[[:space:]]*(sudo[[:space:]]+)?rm[[:space:]]([^;&|]*[[:space:]])?(-[a-zA-Z]*r[a-zA-Z]*|--recursive)([[:space:]]|$)"
 
+  # --- 옵션이 앞에 와서 확인 규칙(ask·prompt)을 피하는 삭제 명령 ---
+  # `kubectl delete ... -n <ns>`, `hdfs dfs -rm ...` 형태로 쓰면 확인 창을 거쳐 실행된다.
+  "(^|[;&|(\`]|[[:space:]])kubectl([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)+[[:space:]]+delete([[:space:]]|$)"
+  "(^|[;&|(\`]|[[:space:]])(hadoop[[:space:]]+fs|hdfs[[:space:]]+dfs)([[:space:]]+-(D|conf|fs)([[:space:]]+[^[:space:]]+)?)+[[:space:]]+-rm"
+
   # --- Git 파괴적 명령 ---
   "git push --force main"
   "git push --force master"

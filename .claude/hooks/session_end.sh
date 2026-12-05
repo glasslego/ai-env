@@ -84,8 +84,14 @@ LATEST="${HANDOFF_DIR}/latest.md"
 
 mkdir -p "$ARCHIVE_DIR"
 
-# 자동 요약은 직접 작성한 작업 인계를 대체하지 않는다.
-if [[ -f "$LATEST" ]] && ! grep -Fxq -- '- Checkpoint: explicit' "$LATEST"; then
+# 자동 요약은 같은 브랜치 작업의 직접 작성한 인계를 대체하지 않는다.
+# 다른 브랜치의 명시적 인계는 보관하고 이번 세션 인계를 새로 쓴다.
+KEEP_EXPLICIT=0
+if [[ -f "$LATEST" ]] && grep -Fxq -- '- Checkpoint: explicit' "$LATEST" \
+    && grep -Fxq -- "- Branch: ${GIT_BRANCH}" "$LATEST"; then
+    KEEP_EXPLICIT=1
+fi
+if [[ -f "$LATEST" ]] && [[ "$KEEP_EXPLICIT" == "0" ]]; then
     # latest.md의 Date 줄에서 날짜 추출, 없으면 현재 시간 사용
     PREV_DATE="$(grep -m1 '^- Date:' "$LATEST" | sed 's/.*: //' | tr ' :' '_' || echo "")"
     PREV_ID="$(grep -m1 '^- Session:' "$LATEST" | sed 's/.*: //' || echo "unknown")"

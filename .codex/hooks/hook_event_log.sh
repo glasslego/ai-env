@@ -3,6 +3,12 @@
 
 set -euo pipefail
 
+# `ai-env review request`가 띄운 읽기 전용 리뷰어 세션은 이벤트 원문을 기록하지 않는다.
+if [[ "${AI_ENV_REVIEW_RUN:-}" == "1" ]]; then
+    cat >/dev/null || true
+    exit 0
+fi
+
 PROJECT_ROOT=""
 if git rev-parse --show-toplevel &>/dev/null; then
     PROJECT_ROOT="$(git rev-parse --show-toplevel)"

@@ -113,7 +113,7 @@ def build_prompt(
     span = f"{base_sha[:12]}..{head_sha[:12]}"
     commits = git_output(project, "log", "--format=%h %s", f"{base_sha}..{head_sha}")
     stat = git_output(project, "diff", "--stat", f"{base_sha}..{head_sha}")
-    full_diff = redact(git_output(project, "diff", f"{base_sha}..{head_sha}"), None)
+    full_diff = redact(git_output(project, "diff", f"{base_sha}..{head_sha}", strict=True), None)
     diff = _excerpt(full_diff, MAX_DIFF_CHARACTERS)
     git_dir = Path(git_output(project, "rev-parse", "--absolute-git-dir"))
     diff_file = git_dir / "ai-env-review.diff"
@@ -299,9 +299,6 @@ def request_review(
     if not commits:
         raise ValueError("push할 커밋이 없다.")
     reviewer = REVIEWER_OF[author]
-    prompt = build_prompt(
-        project, author, base_sha, head_sha, task, review_history(project, root, task)
-    )
     span = f"{base_sha[:12]}..{head_sha[:12]}"
     header = (
         f"- 리뷰어: {reviewer} / 작성: {author}\n"
@@ -310,6 +307,10 @@ def request_review(
     )
     error: RuntimeError | None = None
     try:
+        # diff 수집 실패도 승인 근거가 될 수 없으므로 blocked로 남긴다.
+        prompt = build_prompt(
+            project, author, base_sha, head_sha, task, review_history(project, root, task)
+        )
         text = runner(reviewer, project, prompt, timeout)
         if git_output(project, "rev-parse", "HEAD") != head_sha or git_output(
             project, "status", "--porcelain", strict=True

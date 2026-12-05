@@ -20,7 +20,12 @@ from ai_env.core.sync import (
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
-    "instructions": (".claude/global/CLAUDE.md", ".claude/rules", ".claude/guides"),
+    "instructions": (
+        ".claude/global/CLAUDE.md",
+        ".claude/rules",
+        ".claude/guides",
+        ".codex/rules",
+    ),
     "preferences": ("config/agent_preferences.json",),
     "assets": (
         ".claude/hooks",

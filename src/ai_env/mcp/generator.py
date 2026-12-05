@@ -239,6 +239,8 @@ class MCPConfigGenerator:
         lost: list[str] = []
         for key, value in existing.items():
             here = f"{path}.{key}" if path else str(key)
+            if path == "mcp_servers" and key in generated:
+                continue  # 관리 서버 블록은 생성 결과로 통째로 교체한다
             if key in generated and isinstance(value, dict) and isinstance(generated[key], dict):
                 sub = merged.get(key) if isinstance(merged.get(key), dict) else {}
                 lost += MCPConfigGenerator._lost_unmanaged_keys(value, generated[key], sub, here)

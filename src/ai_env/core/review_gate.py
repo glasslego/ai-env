@@ -6,15 +6,42 @@ push 범위 커밋이 셀프·교차 에이전트 리뷰(`review`)와 리뷰 반
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Any
 
 from .cross_review import RECORD_SCAN_LIMIT, ZERO_REF, push_range, range_commits
 from .session_journal import list_entries
-from .session_storage import resolve_project
+from .session_storage import git_output, resolve_project
+
+# `ai-env review request`가 남기는 교차 리뷰 기록의 범위 줄.
+RANGE_LINE = re.compile(r"^- 범위: `([0-9a-f]+)\.\.([0-9a-f]+)`", re.MULTILINE)
 
 # 판정을 낸 리뷰만 센다. blocked(리뷰어 실행 실패)는 리뷰로 인정하지 않는다.
 COUNTED_REVIEW_STATUSES = frozenset({"approved", "changes-requested"})
 REVIEW_AGENTS = ("claude", "codex")
+
+
+def _covers_range(project: Path, row: dict[str, Any], base_sha: str) -> bool:
+    """교차 리뷰 기록이면 그 리뷰의 기준 커밋이 push 기준과 같거나 그 조상인지 확인한다.
+
+    범위 줄이 없는 기록(수동 셀프 리뷰)은 끝 커밋 기준으로만 판단한다.
+    """
+    try:
+        text = Path(str(row["path"])).read_text(encoding="utf-8")
+    except OSError:
+        return False
+    match = RANGE_LINE.search(text)
+    if not match:
+        return True
+    review_base = match.group(1)
+    if base_sha.startswith(review_base):
+        return True
+    try:
+        git_output(project, "merge-base", "--is-ancestor", review_base, base_sha, strict=True)
+    except ValueError:
+        return False
+    return True
 
 
 def check_push(
@@ -29,6 +56,7 @@ def check_push(
     통과 조건:
     - push 범위 커밋에 Claude·Codex의 approved/changes-requested review가 각각 1개 이상.
     - changes-requested review마다 그 기록을 parent로 둔 fix 기록이 있음.
+    - 교차 리뷰 기록의 범위가 push 범위 전체를 덮음.
     - 에이전트별 최신 review가 blocked가 아님.
     - push할 끝 커밋에 판정 있는 review 또는 그 review에 연결된 fix 기록이 있음(마지막 리뷰·반영 뒤 추가 커밋 없음).
 
@@ -53,12 +81,15 @@ def check_push(
         for row in list_entries(project, root, limit=RECORD_SCAN_LIMIT)
         if row.get("kind") in ("review", "fix") and row.get("head") in commits
     ]
-    reviews = [
-        row
-        for row in records
-        if row["kind"] == "review" and row.get("report_status") in COUNTED_REVIEW_STATUSES
-    ]
     problems = []
+    reviews = []
+    for row in records:
+        if row["kind"] != "review" or row.get("report_status") not in COUNTED_REVIEW_STATUSES:
+            continue
+        if _covers_range(project, row, base_sha):
+            reviews.append(row)
+        else:
+            problems.append(f"push 범위 일부만 검토한 리뷰: {row['path']}")
     for agent in REVIEW_AGENTS:
         if not any(row.get("agent") == agent for row in reviews):
             problems.append(f"{agent} 리뷰 기록이 push 범위에 없음")

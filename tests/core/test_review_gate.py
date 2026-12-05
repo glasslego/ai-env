@@ -176,3 +176,23 @@ def test_fix_must_link_to_counted_review(repo: Path, tmp_path: Path) -> None:
     problems = check_push(repo, root)
     assert any("반영(fix) 기록 없는" in problem for problem in problems)
     assert any("review/fix 기록이 없음" in problem for problem in problems)
+
+
+def test_cross_review_of_partial_range_does_not_count(repo: Path, tmp_path: Path) -> None:
+    root = tmp_path / "logs"
+    commit(repo, "second.py")
+    last_parent = git(repo, "rev-parse", "HEAD~1")
+    head = git(repo, "rev-parse", "HEAD")
+    record(repo, root, "claude", "review", "approved")
+    entry = JournalEntry(
+        cwd=str(repo),
+        agent="codex",
+        kind="review",
+        status="approved",
+        summary=f"- 범위: `{last_parent[:12]}..{head[:12]}` (1 commits)\n",
+        title="codex-partial",
+    )
+    save_entry(entry, root)
+    problems = check_push(repo, root)
+    assert any("push 범위 일부만 검토한 리뷰" in problem for problem in problems)
+    assert "codex 리뷰 기록이 push 범위에 없음" in problems
