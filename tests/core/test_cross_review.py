@@ -208,3 +208,17 @@ def test_hook_script_skips_reviewer_sessions(tmp_path: Path) -> None:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-s"])
+
+
+def test_diff_file_failure_is_recorded_as_blocked(repo: Path, tmp_path: Path) -> None:
+    """전체 diff 파일을 쓰지 못해도 blocked 기록을 남긴다."""
+    from unittest.mock import patch
+
+    root = tmp_path / "logs"
+    with (
+        patch.object(Path, "write_text", side_effect=PermissionError("denied")),
+        pytest.raises(RuntimeError),
+    ):
+        request_review(repo, "claude", root=root, runner=fake_runner("", []))
+    (row,) = list_entries(repo, root, kind="review")
+    assert row["report_status"] == "blocked"

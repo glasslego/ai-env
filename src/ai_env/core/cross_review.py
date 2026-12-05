@@ -325,7 +325,7 @@ def request_review(
             )
         status: Status = parse_verdict(text)
         summary = f"{header}- 판정: {status}\n\n## 리뷰 결과\n\n{text}\n"
-    except (RuntimeError, ValueError) as failure:
+    except (RuntimeError, ValueError, OSError) as failure:  # OSError: diff 파일 준비 실패
         error = RuntimeError(str(failure))
         status = "blocked"
         summary = (

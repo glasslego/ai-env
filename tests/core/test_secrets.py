@@ -103,6 +103,7 @@ def test_export_to_shell_skips_private_trino_credentials(tmp_path):
     )
     sm = SecretsManager(str(env))
     script = sm.export_to_shell()
-    assert "RABBIT_TRINO_PRIVATE" not in script
+    assert "export RABBIT_TRINO_PRIVATE" not in script
+    assert "unset RABBIT_TRINO_PRIVATE_PASSWORD RABBIT_TRINO_PRIVATE_USER" in script
     assert "export PUBLIC_KEY=visible" in script
     assert sm.get("RABBIT_TRINO_PRIVATE_USER") == "private-user"
